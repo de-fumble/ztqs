@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Admin Console — ZAO The Quick Solution Ltd</title>
+  <meta name="theme-color" content="#ffffff" />
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/img/favicon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="assets/img/favicon-192.png" />
+  <script>document.documentElement.classList.add('js');</script>
+  <noscript><style>.page-loader{display:none!important;}</style></noscript>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="portal.css" />
+</head>
+<body class="portal-body admin-body">
+  <a class="skip-link" href="#admin-content">Skip to admin console</a>
+
+  <div class="page-loader" id="page-loader" role="status" aria-label="Loading ZAO Admin Console">
+    <div class="page-loader__inner">
+      <img src="assets/img/zao-logo.png" alt="ZAO The Quick Solution" class="page-loader__logo" width="777" height="272" />
+    </div>
+  </div>
+
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+  <div class="portal-shell">
+    <!-- ============ ADMIN SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+      <div class="sidebar__brand">
+        <a href="index.html" aria-label="ZAO The Quick Solution home">
+          <img src="assets/img/zao-logo.png" alt="ZAO The Quick Solution" width="777" height="272" />
+        </a>
+        <span class="sidebar__tag sidebar__tag--admin">Admin</span>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Admin sections">
+        <button type="button" class="sidebar__link is-active" data-view="overview">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="shipments">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+          <span>Dispatch &amp; Shipments</span>
+          <span class="sidebar__badge" id="adm-ship-badge">6</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="fleet">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M8 20v-7h8v7"/></svg>
+          <span>Fleet &amp; Bays</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="clients">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Clients &amp; Retainers</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="consultations">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Consultations</span>
+          <span class="sidebar__badge" id="adm-consult-badge">0</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="billing">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Revenue &amp; Pricing</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__promo">
+        <strong>Lagos Ops Desk</strong>
+        <p>A3 551 HFP Complex, opp. Abraham Adesanya Estate.</p>
+        <a href="dashboard.html" class="btn btn--secondary btn--sm" id="switch-client-portal" style="width:100%">Client Portal View →</a>
+      </div>
+
+      <div class="sidebar__foot">
+        <a href="index.html" class="sidebar__link">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Back to Website</span>
+        </a>
+        <button type="button" class="sidebar__link" id="adm-signout-btn">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ADMIN WORKSPACE ============ -->
+    <div class="portal-main">
+      <header class="topbar">
+        <button type="button" class="topbar__menu" id="sidebar-open" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <h1 class="topbar__title" id="topbar-title">Overview</h1>
+
+        <div class="topbar__search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input type="search" id="adm-search" placeholder="Search waybill or client…" aria-label="Search shipments or clients" />
+        </div>
+
+        <button type="button" class="btn btn--primary btn--sm" id="topbar-dispatch-btn">+ Dispatch Haulage</button>
+
+        <button type="button" class="user-chip" data-view="settings" aria-label="Admin profile">
+          <span class="user-chip__avatar">ZO</span>
+          <span class="user-chip__name">ZAO Ops</span>
+        </button>
+      </header>
+
+      <main class="portal-content" id="admin-content">
+
+        <!-- ========== VIEW: OVERVIEW ========== -->
+        <section class="view" id="view-overview" aria-label="Operations overview">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-card__label">Monthly Revenue</span>
+              <strong class="kpi-card__val" id="adm-kpi-rev">₦14,820,000</strong>
+              <span class="kpi-card__sub" id="adm-kpi-rev-sub">Paid settlements + add-ons</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-card__label">Active Consignments</span>
+              <strong class="kpi-card__val" id="adm-kpi-active">4</strong>
+              <span class="kpi-card__sub">GPS-monitored in field</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-card__label">On-Time SLA</span>
+              <strong class="kpi-card__val">99.1%</strong>
+              <span class="kpi-card__sub">Target: 98%+ on-time</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-card__label">Pending Admin Actions</span>
+              <strong class="kpi-card__val" id="adm-kpi-pending">3</strong>
+              <span class="kpi-card__sub">Approvals, transfers &amp; audits</span>
+            </article>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Action &amp; Approval Queue</h2>
+                  <p class="panel__sub">Approve pending dispatches, verify client transfers, and confirm audits</p>
+                </div>
+                <button type="button" class="btn btn--secondary btn--sm" data-view="shipments">All Shipments →</button>
+              </div>
+              <div class="consult-list" id="adm-action-queue"></div>
+
+              <div class="panel__head" style="margin-top:26px;margin-bottom:14px">
+                <div>
+                  <h3 class="panel__title" style="font-size:16px">Corridor Load &amp; Volume</h3>
+                  <p class="panel__sub">Active tonnage share across Nigeria &amp; West Africa</p>
+                </div>
+              </div>
+              <div class="meter-list" id="adm-corridor-meters"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Warehouse Bay Utilization</h2>
+                  <p class="panel__sub">Abraham Adesanya Complex, Lagos</p>
+                </div>
+                <button type="button" class="btn btn--secondary btn--sm" data-view="fleet">Manage →</button>
+              </div>
+              <div class="meter-list" id="adm-overview-bays"></div>
+
+              <div class="panel__head" style="margin-top:26px;margin-bottom:12px">
+                <h3 class="panel__title" style="font-size:16px">Quick Admin Controls</h3>
+              </div>
+              <div class="quick-actions">
+                <button type="button" class="quick-action" id="qa-adm-dispatch">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+                  <div><strong>Create Client Waybill</strong><span>Assign driver, route &amp; 60% invoice</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+                <button type="button" class="quick-action" data-view="clients">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+                  <div><strong>Onboard Retainer Client</strong><span>Configure 200+ tons/mo discounts</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+                <button type="button" class="quick-action" data-view="billing">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+                  <div><strong>Manage Feature Pricing</strong><span>Update add-on rates &amp; verify invoices</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: DISPATCH & SHIPMENTS ========== -->
+        <section class="view" id="view-shipments" aria-label="Dispatch and shipment control" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h2 class="panel__title">All Client Shipments &amp; Dispatch</h2>
+                <p class="panel__sub">Click any waybill to update GPS checkpoint, advance milestone stage, assign truck, or mark settled.</p>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" id="adm-new-ship-btn">+ Create Waybill</button>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-pills" id="adm-ship-filters" role="tablist">
+                <button type="button" class="filter-pill is-active" data-filter="all">All</button>
+                <button type="button" class="filter-pill" data-filter="Warehoused">Warehoused</button>
+                <button type="button" class="filter-pill" data-filter="In Transit">In Transit</button>
+                <button type="button" class="filter-pill" data-filter="Delivered">Delivered</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Waybill</th>
+                    <th>Client</th>
+                    <th>Corridor &amp; Cargo</th>
+                    <th>Truck / Lead</th>
+                    <th>GPS Checkpoint</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-shipments-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: FLEET & WAREHOUSING ========== -->
+        <section class="view" id="view-fleet" aria-label="Fleet and Lagos warehousing control" hidden>
+          <div class="panel" style="margin-bottom:20px">
+            <div class="panel__head">
+              <div>
+                <h2 class="panel__title">Lagos Smart Warehouse Bays</h2>
+                <p class="panel__sub">Abraham Adesanya Complex · Guarded, climate-controlled &amp; insured storage</p>
+              </div>
+            </div>
+            <div class="bay-grid" id="adm-bay-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h2 class="panel__title">Fleet &amp; GPS Telemetry Roster</h2>
+                <p class="panel__sub">Toggle live truck availability across Nigerian &amp; West African corridors</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Unit ID</th>
+                    <th>Driver &amp; Contact</th>
+                    <th>Capacity</th>
+                    <th>Assigned Corridor</th>
+                    <th>GPS Ping</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-fleet-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: CLIENTS & RETAINERS ========== -->
+        <section class="view" id="view-clients" aria-label="Client accounts and retainers" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h2 class="panel__title">Clients &amp; Monthly Retainers</h2>
+                <p class="panel__sub">Manage active business accounts, 200+ tons/mo retainer discounts, and 60% / 40% terms.</p>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" id="adm-new-client-btn">+ Onboard Client</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Company &amp; Contact</th>
+                    <th>Industry</th>
+                    <th>Primary Corridor</th>
+                    <th>Monthly Volume</th>
+                    <th>Retainer Tier</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-clients-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: CONSULTATIONS & AUDITS ========== -->
+        <section class="view" id="view-consultations" aria-label="Consultations and Week 1 audits" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h2 class="panel__title">Consultation &amp; Week 1 Audit Queue</h2>
+                <p class="panel__sub">Confirm incoming client bookings, assign directors, or mark audits complete.</p>
+              </div>
+            </div>
+            <div class="consult-list" id="adm-consult-list"></div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: REVENUE, INVOICES & FEATURE PRICING ========== -->
+        <section class="view" id="view-billing" aria-label="Revenue, invoices, and feature pricing" hidden>
+          <div class="billing-grid">
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Separate Feature Pricing &amp; Toggles</h2>
+                  <p class="panel__sub">Update live portal add-on rates and toggle availability for clients.</p>
+                </div>
+              </div>
+              <div class="consult-list" id="adm-pricing-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Invoices &amp; Transfer Verification</h2>
+                  <p class="panel__sub">Verify 60% advances, 40% balances, or issue new charges</p>
+                </div>
+                <button type="button" class="btn btn--primary btn--xs" id="adm-new-inv-btn">+ Issue Invoice</button>
+              </div>
+              <div class="invoice-list" id="adm-invoice-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: SETTINGS ========== -->
+        <section class="view" id="view-settings" aria-label="Admin configuration" hidden>
+          <div class="dash-grid">
+            <form class="panel" id="adm-settings-form" novalidate>
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Operations &amp; Policy Defaults</h2>
+                  <p class="panel__sub">Head office, SLA, and retainer rules referenced across ZAO portals</p>
+                </div>
+              </div>
+              <div class="field">
+                <input id="set-hq" type="text" placeholder=" " value="A3 551 HFP Complex, opp. Abraham Adesanya Estate, Lagos State" required />
+                <label for="set-hq">Lagos Head Office Address</label>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <input id="set-retainer" type="number" placeholder=" " value="200" required />
+                  <label for="set-retainer">Retainer Discount Threshold (Tons/Mo)</label>
+                </div>
+                <div class="field">
+                  <input id="set-split" type="text" placeholder=" " value="60% Advance / 40% On Delivery" required />
+                  <label for="set-split">Standard Payment Terms</label>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--primary btn--sm">Save Policy Settings</button>
+            </form>
+
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">System &amp; Demo Controls</h2>
+                  <p class="panel__sub">Switch views or restore seed records</p>
+                </div>
+              </div>
+              <div class="quick-actions">
+                <a href="dashboard.html" class="quick-action" id="adm-to-client-btn">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg></span>
+                  <div><strong>Open Client Portal</strong><span>Preview client experience with synced changes</span></div>
+                  <span class="quick-action__arrow">→</span>
+                </a>
+                <a href="https://drive.google.com/file/d/1uyQwUI6em-VZ8lajnrM11Okdy740ZQ7A/view" target="_blank" rel="noopener" class="quick-action">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                  <div><strong>Official Company Proposal</strong><span>View live proposal PDF</span></div>
+                  <span class="quick-action__arrow">↗</span>
+                </a>
+                <button type="button" class="quick-action" id="adm-reset-btn">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+                  <div><strong>Reset Admin Demo Data</strong><span>Restore default fleet, clients &amp; revenue</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: DISPATCH & SHIPMENT CONTROL ============ -->
+  <div class="modal-backdrop" id="adm-ship-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="asm-title">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow" id="asm-id" style="margin-bottom:4px">Waybill Control</p>
+          <h3 class="modal__title" id="asm-title">Manage Dispatch</h3>
+        </div>
+        <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <form id="adm-ship-form" novalidate>
+        <input type="hidden" id="asm-hidden-id" />
+        <p class="modal__backdrop-note" id="asm-client-meta"></p>
+
+        <div class="field-row-2">
+          <div>
+            <label for="asm-status" style="font-size:12px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:6px">Status</label>
+            <select id="asm-status" class="select-field">
+              <option value="Warehoused">Warehoused</option>
+              <option value="In Transit">In Transit</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div>
+            <label for="asm-stage" style="font-size:12px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:6px">Milestone Stage</label>
+            <select id="asm-stage" class="select-field">
+              <option value="1">Stage 1 · Dispatched</option>
+              <option value="2">Stage 2 · Corridor Transit</option>
+              <option value="3">Stage 3 · Checkpoint Cleared</option>
+              <option value="4">Stage 4 · Delivered</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <input id="asm-checkpoint" type="text" placeholder=" " required />
+          <label for="asm-checkpoint">Live GPS Checkpoint / Note</label>
+        </div>
+
+        <div class="field">
+          <input id="asm-driver" type="text" placeholder=" " required />
+          <label for="asm-driver">Assigned Fleet Lead &amp; Truck</label>
+        </div>
+
+        <div class="field-row-2" style="align-items:center;margin-bottom:16px">
+          <select id="asm-payment" class="select-field" style="margin-bottom:0" aria-label="Payment status">
+            <option value="60% advance due">60% advance due</option>
+            <option value="60% advance paid">60% advance paid</option>
+            <option value="40% balance due">40% balance due</option>
+            <option value="Paid in full">Paid in full</option>
+          </select>
+          <label class="switch">
+            <input type="checkbox" id="asm-insured" />
+            <span>Insured + GPS</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Save Dispatch Update</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: CREATE CLIENT WAYBILL ============ -->
+  <div class="modal-backdrop" id="adm-create-ship-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acsm-title">
+      <div class="modal__head">
+        <h3 class="modal__title" id="acsm-title">Create Client Waybill</h3>
+        <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <form id="adm-create-ship-form" novalidate>
+        <select id="acs-client" class="select-field" aria-label="Client"></select>
+        <select id="acs-corridor" class="select-field" aria-label="Corridor">
+          <option value="Lagos HQ → Abuja FCT">Lagos HQ → Abuja FCT</option>
+          <option value="Lagos HQ → Kano">Lagos HQ → Kano (West–North)</option>
+          <option value="Lagos HQ → Accra, Ghana">Lagos HQ → Accra, Ghana (West Africa)</option>
+          <option value="Lagos HQ → Port Harcourt">Lagos HQ → Port Harcourt</option>
+          <option value="Lagos HQ → Benin & Delta">Lagos HQ → Benin &amp; Delta</option>
+        </select>
+        <div class="field-row-2">
+          <div class="field">
+            <input id="acs-cargo" type="text" placeholder=" " required />
+            <label for="acs-cargo">Cargo (e.g. FMCG Cartons)</label>
+          </div>
+          <div class="field">
+            <input id="acs-weight" type="text" placeholder=" " required />
+            <label for="acs-weight">Tonnage (e.g. 20 Tons)</label>
+          </div>
+        </div>
+        <div class="field">
+          <input id="acs-driver" type="text" placeholder=" " value="Sadiq Musa · Truck KTU-412XA" required />
+          <label for="acs-driver">Assign Driver &amp; Truck</label>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Dispatch Waybill</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: ONBOARD CLIENT ============ -->
+  <div class="modal-backdrop" id="adm-client-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acm-title">
+      <div class="modal__head">
+        <h3 class="modal__title" id="acm-title">Onboard Client Account</h3>
+        <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <form id="adm-client-form" novalidate>
+        <div class="field">
+          <input id="ac-company" type="text" placeholder=" " required />
+          <label for="ac-company">Company name</label>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <input id="ac-contact" type="text" placeholder=" " required />
+            <label for="ac-contact">Primary contact</label>
+          </div>
+          <div class="field">
+            <input id="ac-phone" type="tel" placeholder=" " required />
+            <label for="ac-phone">Phone / WhatsApp</label>
+          </div>
+        </div>
+        <div class="field-row-2">
+          <select id="ac-industry" class="select-field" aria-label="Industry">
+            <option value="FMCG">FMCG</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Construction">Construction</option>
+            <option value="Pharmaceuticals">Pharmaceuticals</option>
+            <option value="Oil & Gas">Oil &amp; Gas</option>
+            <option value="Automotive">Automotive</option>
+          </select>
+          <div class="field">
+            <input id="ac-tons" type="number" placeholder=" " value="120" required />
+            <label for="ac-tons">Est. Tons / Month</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Save Client Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: ISSUE INVOICE ============ -->
+  <div class="modal-backdrop" id="adm-inv-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aim-title">
+      <div class="modal__head">
+        <h3 class="modal__title" id="aim-title">Issue Client Invoice</h3>
+        <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <form id="adm-inv-form" novalidate>
+        <div class="field">
+          <input id="ai-title" type="text" placeholder=" " required />
+          <label for="ai-title">Description (e.g. Monthly Retainer · 220 Tons)</label>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <input id="ai-client" type="text" placeholder=" " value="Zenith Foods Lagos" required />
+            <label for="ai-client">Client company</label>
+          </div>
+          <div class="field">
+            <input id="ai-amount" type="number" placeholder=" " required />
+            <label for="ai-amount">Amount (NGN)</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Issue Invoice</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="portal-toast" role="status" aria-live="polite"></div>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>

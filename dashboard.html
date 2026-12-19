@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dashboard — ZAO Client Portal</title>
+  <meta name="theme-color" content="#ffffff" />
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/img/favicon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="assets/img/favicon-192.png" />
+  <script>document.documentElement.classList.add('js');</script>
+  <noscript><style>.page-loader{display:none!important;}</style></noscript>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="portal.css" />
+</head>
+<body class="portal-body">
+  <a class="skip-link" href="#portal-content">Skip to dashboard</a>
+
+  <!-- Page Loader -->
+  <div class="page-loader" id="page-loader" role="status" aria-label="Loading ZAO Dashboard">
+    <div class="page-loader__inner">
+      <img src="assets/img/zao-logo.png" alt="ZAO The Quick Solution" class="page-loader__logo" width="777" height="272" />
+    </div>
+  </div>
+
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+  <div class="portal-shell">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Portal navigation">
+      <div class="sidebar__brand">
+        <a href="index.html" aria-label="ZAO The Quick Solution home">
+          <img src="assets/img/zao-logo.png" alt="ZAO The Quick Solution" width="777" height="272" />
+        </a>
+        <span class="sidebar__tag">Portal</span>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Dashboard sections">
+        <button type="button" class="sidebar__link is-active" data-view="overview">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="shipments">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+          <span>Shipments</span>
+          <span class="sidebar__badge" id="nav-ship-count">4</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="consultations">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Consultations</span>
+          <span class="sidebar__badge" id="nav-consult-count">1</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="billing">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Billing &amp; Features</span>
+          <span class="sidebar__badge" id="nav-cart-count" hidden>0</span>
+        </button>
+        <button type="button" class="sidebar__link" data-view="account">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          <span>Account</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__promo">
+        <strong>Company Proposal</strong>
+        <p>Review our 200+ tons/mo retainer structure, warehousing specs, and 4‑week onboarding plan.</p>
+        <a href="https://drive.google.com/file/d/1uyQwUI6em-VZ8lajnrM11Okdy740ZQ7A/view" target="_blank" rel="noopener" class="btn btn--secondary btn--sm" style="width:100%">See Proposal ↗</a>
+      </div>
+
+      <div class="sidebar__foot">
+        <a href="index.html" class="sidebar__link">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Back to Website</span>
+        </a>
+        <button type="button" class="sidebar__link" id="signout-btn">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN WORKSPACE ============ -->
+    <div class="portal-main">
+      <header class="topbar">
+        <button type="button" class="topbar__menu" id="sidebar-open" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <h1 class="topbar__title" id="topbar-title">Overview</h1>
+
+        <div class="topbar__search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input type="search" id="global-search" placeholder="Search waybill or route…" aria-label="Search shipments" />
+        </div>
+
+        <button type="button" class="btn btn--primary btn--sm" id="topbar-book-btn">Book Consultation</button>
+
+        <button type="button" class="user-chip" data-view="account" aria-label="Account settings">
+          <span class="user-chip__avatar" id="user-initials">AO</span>
+          <span class="user-chip__name" id="user-short-name">Amaka O.</span>
+        </button>
+      </header>
+
+      <main class="portal-content" id="portal-content">
+
+        <!-- ========== VIEW: OVERVIEW ========== -->
+        <section class="view" id="view-overview" aria-label="Dashboard overview">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-card__label">Active Shipments</span>
+              <strong class="kpi-card__val" id="kpi-active">3</strong>
+              <span class="kpi-card__sub">Interstate &amp; West Africa</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-card__label">On-Time Performance</span>
+              <strong class="kpi-card__val">99%</strong>
+              <span class="kpi-card__sub">GPS-verified arrivals</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-card__label">Active Features</span>
+              <strong class="kpi-card__val" id="kpi-features">2</strong>
+              <span class="kpi-card__sub">Warehousing &amp; Telemetry</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-card__label">Outstanding Balance</span>
+              <strong class="kpi-card__val" id="kpi-balance">₦340,000</strong>
+              <span class="kpi-card__sub">40% delivery balance</span>
+            </article>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Live Shipment Spotlight</h2>
+                  <p class="panel__sub">Real-time milestone tracking across Nigeria &amp; West Africa</p>
+                </div>
+                <button type="button" class="btn btn--secondary btn--sm" data-view="shipments">View all →</button>
+              </div>
+
+              <div id="spotlight-container"></div>
+
+              <div class="panel__head" style="margin-top:22px;margin-bottom:12px">
+                <h3 class="panel__title" style="font-size:15px">Recent Shipments</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Waybill</th>
+                      <th>Corridor</th>
+                      <th>Cargo</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-shipments-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Quick Actions</h2>
+                  <p class="panel__sub">Manage operations in one click</p>
+                </div>
+              </div>
+              <div class="quick-actions">
+                <button type="button" class="quick-action" id="qa-new-shipment">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+                  <div><strong>Book New Haulage</strong><span>Schedule interstate or Ghana dispatch</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+                <button type="button" class="quick-action" data-view="consultations">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                  <div><strong>Book a Consultation</strong><span>Week 1 audit, supply chain, or EV import</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+                <button type="button" class="quick-action" data-view="billing">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+                  <div><strong>Pay for Features &amp; Invoices</strong><span>Activate warehousing, insurance, or clearance</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+              </div>
+
+              <div class="panel__head" style="margin-top:24px;margin-bottom:12px">
+                <h3 class="panel__title" style="font-size:15px">Active Add-on Features</h3>
+              </div>
+              <div class="consult-list" id="overview-features-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: SHIPMENTS ========== -->
+        <section class="view" id="view-shipments" aria-label="Shipments monitoring" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h2 class="panel__title">Shipment Monitor</h2>
+                <p class="panel__sub">Click any waybill to inspect GPS checkpoints, cargo insurance, and 60% / 40% payment status.</p>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" id="open-new-shipment">+ Book Shipment</button>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-pills" id="ship-filters" role="tablist" aria-label="Filter shipments by status">
+                <button type="button" class="filter-pill is-active" data-filter="all">All</button>
+                <button type="button" class="filter-pill" data-filter="In Transit">In Transit</button>
+                <button type="button" class="filter-pill" data-filter="Warehoused">Warehoused</button>
+                <button type="button" class="filter-pill" data-filter="Delivered">Delivered</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Waybill</th>
+                    <th>Origin → Destination</th>
+                    <th>Cargo &amp; Tonnage</th>
+                    <th>ETA / Checkpoint</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                  </tr>
+                </thead>
+                <tbody id="shipments-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: CONSULTATIONS ========== -->
+        <section class="view" id="view-consultations" aria-label="Book a consultation" hidden>
+          <div class="consult-grid">
+            <form class="panel" id="consult-form" novalidate>
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Book a Consultation</h2>
+                  <p class="panel__sub">Meet with our Lagos supply chain directors (20+ yrs combined experience).</p>
+                </div>
+              </div>
+
+              <label class="sr-only" for="c-service">Consultation topic</label>
+              <select id="c-service" class="select-field" required>
+                <option value="Week 1 Free Supply Chain & Cost Audit">Week 1 Free Supply Chain &amp; Cost Audit</option>
+                <option value="Interstate & West African Haulage Plan">Interstate &amp; West African Haulage Plan</option>
+                <option value="Procurement & Bulk Sourcing (Nigeria & West Africa)">Procurement &amp; Bulk Sourcing (Nigeria &amp; West Africa)</option>
+                <option value="Smart Lagos Warehousing Allocation">Smart Lagos Warehousing Allocation</option>
+                <option value="Direct Chinese EV Import Consultation">Direct Chinese EV Import Consultation</option>
+              </select>
+
+              <fieldset class="segmented segmented--two" aria-label="Meeting format" style="margin-bottom:14px">
+                <legend class="sr-only">Meeting format</legend>
+                <label><input type="radio" name="c-mode" value="Virtual / WhatsApp Call" checked /><span>Virtual / WhatsApp</span></label>
+                <label><input type="radio" name="c-mode" value="Lagos HQ (Abraham Adesanya)" /><span>Lagos HQ Visit</span></label>
+              </fieldset>
+
+              <div class="field">
+                <input id="c-date" type="date" placeholder=" " required />
+                <label for="c-date">Preferred date</label>
+              </div>
+
+              <p style="font-size:12px;font-weight:600;color:var(--ink-2);margin:6px 0 8px">Select time slot (WAT)</p>
+              <div class="slot-grid" id="c-slots" role="radiogroup" aria-label="Time slots">
+                <button type="button" class="slot-btn is-selected" data-slot="09:30 WAT">09:30 WAT</button>
+                <button type="button" class="slot-btn" data-slot="11:30 WAT">11:30 WAT</button>
+                <button type="button" class="slot-btn" data-slot="13:00 WAT">13:00 WAT</button>
+                <button type="button" class="slot-btn" data-slot="14:30 WAT">14:30 WAT</button>
+                <button type="button" class="slot-btn" data-slot="16:00 WAT">16:00 WAT</button>
+                <button type="button" class="slot-btn" data-slot="17:00 WAT">17:00 WAT</button>
+              </div>
+
+              <div class="field field--area">
+                <textarea id="c-notes" rows="3" placeholder=" "></textarea>
+                <label for="c-notes">Monthly tonnage, routes, or questions (optional)</label>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--block" id="c-submit">
+                <svg class="btn__spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="42" stroke-dashoffset="14" stroke-linecap="round"/></svg>
+                <svg class="btn__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="btn__label">Confirm Consultation</span>
+              </button>
+            </form>
+
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Scheduled Consultations</h2>
+                  <p class="panel__sub">Your upcoming &amp; past advisory sessions</p>
+                </div>
+              </div>
+              <div class="consult-list" id="consult-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: BILLING & SEPARATE FEATURES ========== -->
+        <section class="view" id="view-billing" aria-label="Billing and separate feature payments" hidden>
+          <div class="billing-grid">
+            <div>
+              <div class="panel" style="margin-bottom:20px">
+                <div class="panel__head">
+                  <div>
+                    <h2 class="panel__title">Separate Features &amp; Add-ons</h2>
+                    <p class="panel__sub">Pay only for the standalone logistics, storage, insurance, or clearance capabilities you need.</p>
+                  </div>
+                </div>
+                <div class="addon-grid" id="addon-grid"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel__head">
+                  <div>
+                    <h2 class="panel__title">Shipment Invoices &amp; History</h2>
+                    <p class="panel__sub">60% advance / 40% balance payments and feature receipts</p>
+                  </div>
+                </div>
+                <div class="invoice-list" id="invoice-list"></div>
+              </div>
+            </div>
+
+            <aside class="panel checkout-card" aria-label="Payment checkout summary">
+              <div class="panel__head" style="margin-bottom:8px">
+                <div>
+                  <h2 class="panel__title">Payment Summary</h2>
+                  <p class="panel__sub">Select features or invoices on the left</p>
+                </div>
+              </div>
+
+              <div class="checkout-items" id="checkout-items"></div>
+
+              <div class="checkout-total">
+                <span>Total due</span>
+                <strong id="checkout-total">₦0</strong>
+              </div>
+
+              <button type="button" class="btn btn--primary btn--block" id="open-checkout-btn" disabled>
+                Proceed to Payment
+              </button>
+              <p style="font-size:12px;color:var(--ink-2);margin-top:12px;text-align:center">
+                Pay via Card, NGN Bank Transfer, or USSD. Instant portal activation.
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: ACCOUNT ========== -->
+        <section class="view" id="view-account" aria-label="Account settings" hidden>
+          <div class="dash-grid">
+            <form class="panel" id="account-form" novalidate>
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Company Profile</h2>
+                  <p class="panel__sub">Manage your Lagos dispatch and billing contact details</p>
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <input id="acc-name" type="text" placeholder=" " required />
+                  <label for="acc-name">Full name</label>
+                </div>
+                <div class="field">
+                  <input id="acc-company" type="text" placeholder=" " required />
+                  <label for="acc-company">Company name</label>
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <input id="acc-email" type="email" placeholder=" " required />
+                  <label for="acc-email">Work email</label>
+                </div>
+                <div class="field">
+                  <input id="acc-phone" type="tel" placeholder=" " required />
+                  <label for="acc-phone">Phone / WhatsApp</label>
+                </div>
+              </div>
+              <div class="field">
+                <input id="acc-address" type="text" placeholder=" " />
+                <label for="acc-address">Delivery / Warehouse Address</label>
+              </div>
+              <button type="submit" class="btn btn--primary btn--sm" id="acc-save">Save Changes</button>
+            </form>
+
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h2 class="panel__title">Portal Controls</h2>
+                  <p class="panel__sub">ZAO Head Office: A3 551 HFP Complex, Lagos</p>
+                </div>
+              </div>
+              <div class="quick-actions">
+                <a href="https://drive.google.com/file/d/1uyQwUI6em-VZ8lajnrM11Okdy740ZQ7A/view" target="_blank" rel="noopener" class="quick-action">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                  <div><strong>Download Proposal PDF</strong><span>200+ tons/mo retainer &amp; SLA overview</span></div>
+                  <span class="quick-action__arrow">↗</span>
+                </a>
+                <a href="https://wa.me/2348077879886" target="_blank" rel="noopener" class="quick-action">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+                  <div><strong>24/7 Dispatch Desk</strong><span>0807 787 9886 · 0916 531 4872</span></div>
+                  <span class="quick-action__arrow">↗</span>
+                </a>
+                <button type="button" class="quick-action" id="reset-demo-btn">
+                  <span class="quick-action__icon"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+                  <div><strong>Reset Demo Data</strong><span>Restore default shipments &amp; unpaid items</span></div>
+                  <span class="quick-action__arrow">›</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: SHIPMENT DETAIL & GPS ============ -->
+  <div class="modal-backdrop" id="shipment-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow" id="sm-id" style="margin-bottom:4px">Waybill</p>
+          <h3 class="modal__title" id="sm-title">Shipment Details</h3>
+        </div>
+        <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <div id="sm-body"></div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: BOOK NEW SHIPMENT ============ -->
+  <div class="modal-backdrop" id="new-shipment-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="nsm-title">
+      <div class="modal__head">
+        <h3 class="modal__title" id="nsm-title">Book New Haulage</h3>
+        <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <form id="new-shipment-form" novalidate>
+        <label class="sr-only" for="ns-corridor">Corridor</label>
+        <select id="ns-corridor" class="select-field" required>
+          <option value="Lagos HQ → Abuja FCT">Lagos HQ → Abuja FCT</option>
+          <option value="Lagos HQ → Kano">Lagos HQ → Kano (West–North)</option>
+          <option value="Lagos HQ → Port Harcourt">Lagos HQ → Port Harcourt</option>
+          <option value="Lagos HQ → Accra, Ghana">Lagos HQ → Accra, Ghana (West Africa)</option>
+          <option value="Lagos HQ → Benin & Delta">Lagos HQ → Benin &amp; Delta</option>
+        </select>
+        <div class="field">
+          <input id="ns-cargo" type="text" placeholder=" " required />
+          <label for="ns-cargo">Cargo description (e.g. FMCG Pallets)</label>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <input id="ns-tonnage" type="text" placeholder=" " required />
+            <label for="ns-tonnage">Weight / Volume (e.g. 12 Tons)</label>
+          </div>
+          <div class="field">
+            <input id="ns-date" type="date" placeholder=" " required />
+            <label for="ns-date">Pickup date</label>
+          </div>
+        </div>
+        <label class="checkbox" style="margin-bottom:18px">
+          <input type="checkbox" id="ns-insured" checked />
+          <span>Include ZAO Full Cargo Insurance &amp; GPS Tracking</span>
+        </label>
+        <button type="submit" class="btn btn--primary btn--block" id="ns-submit">
+          <svg class="btn__spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="42" stroke-dashoffset="14" stroke-linecap="round"/></svg>
+          <span class="btn__label">Create Waybill &amp; Dispatch</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: PAYMENT CHECKOUT ============ -->
+  <div class="modal-backdrop" id="pay-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow" style="margin-bottom:4px">Secure Checkout</p>
+          <h3 class="modal__title" id="pm-title">Complete Payment</h3>
+        </div>
+        <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      </div>
+
+      <div class="checkout-total" style="margin-bottom:16px">
+        <span>Amount to pay</span>
+        <strong id="pm-amount">₦0</strong>
+      </div>
+
+      <fieldset class="segmented segmented--three" id="pay-methods" aria-label="Payment method" style="margin-bottom:18px">
+        <legend class="sr-only">Payment method</legend>
+        <label><input type="radio" name="pay-method" value="card" checked /><span>Card</span></label>
+        <label><input type="radio" name="pay-method" value="transfer" /><span>Bank Transfer</span></label>
+        <label><input type="radio" name="pay-method" value="ussd" /><span>USSD</span></label>
+      </fieldset>
+
+      <form id="pay-form" novalidate>
+        <div id="pay-pane-card">
+          <div class="field">
+            <input id="pm-card" type="text" inputmode="numeric" placeholder=" " value="5399 4100 8821 4029" required />
+            <label for="pm-card">Card number</label>
+          </div>
+          <div class="field-row-2">
+            <div class="field">
+              <input id="pm-exp" type="text" placeholder=" " value="08/29" required />
+              <label for="pm-exp">MM/YY</label>
+            </div>
+            <div class="field">
+              <input id="pm-cvv" type="password" placeholder=" " value="412" required />
+              <label for="pm-cvv">CVV</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="pay-pane-transfer" hidden>
+          <div class="bank-box">
+            <div><span>Bank</span><strong>Providus / ZAO Virtual</strong></div>
+            <div><span>Account Number</span><strong>9904 2817 55</strong></div>
+            <div><span>Account Name</span><strong>ZAO Quick Solution Escrow</strong></div>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="copy-acct-btn" style="margin-bottom:16px;width:100%">Copy Account Number</button>
+        </div>
+
+        <div id="pay-pane-ussd" hidden>
+          <div class="bank-box">
+            <div><span>GTBank</span><strong>*737*2*Amount#</strong></div>
+            <div><span>Zenith Bank</span><strong>*966*000*4821#</strong></div>
+            <div><span>Access / UBA</span><strong>*901*000# / *919*000#</strong></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block" id="pm-submit">
+          <svg class="btn__spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="42" stroke-dashoffset="14" stroke-linecap="round"/></svg>
+          <svg class="btn__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn__label">Authorize Payment</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="portal-toast" role="status" aria-live="polite"></div>
+
+  <script src="portal.js" defer></script>
+</body>
+</html>

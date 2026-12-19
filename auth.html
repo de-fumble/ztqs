@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Client Portal — ZAO The Quick Solution Ltd</title>
+  <meta name="description" content="Sign in or create a ZAO client account to track interstate & West African shipments, book consultations, and manage feature payments." />
+  <meta name="theme-color" content="#ffffff" />
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/img/favicon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="assets/img/favicon-192.png" />
+  <script>document.documentElement.classList.add('js');</script>
+  <noscript><style>.page-loader{display:none!important;}</style></noscript>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="portal.css" />
+</head>
+<body class="auth-body">
+  <a class="skip-link" href="#auth-main">Skip to form</a>
+
+  <div class="auth-shell">
+    <!-- Left Brand & Live Preview Column -->
+    <aside class="auth-aside" aria-label="ZAO Client Portal overview">
+      <div class="auth-aside__top">
+        <a href="index.html" class="auth-aside__logo" aria-label="ZAO The Quick Solution — Back to landing page">
+          <img src="assets/img/zao-logo.png" alt="ZAO The Quick Solution" width="777" height="272" />
+        </a>
+        <a href="index.html" class="auth-back">← Back to site</a>
+      </div>
+
+      <div class="auth-aside__main">
+        <p class="eyebrow">Client Portal</p>
+        <h1 class="auth-aside__title">Your supply chain, <span class="accent">in one place.</span></h1>
+        <p class="auth-aside__sub">
+          Track live haulage across Nigeria and West Africa, schedule supply chain consultations, and activate warehousing, insurance, or priority clearance on demand.
+        </p>
+
+        <div class="auth-preview" aria-hidden="true">
+          <div class="auth-preview__head">
+            <span class="auth-preview__id">Waybill #ZAO-4821 · 18 Tons</span>
+            <span class="status-badge status-badge--transit"><i></i>In Transit · Abuja</span>
+          </div>
+          <svg viewBox="0 0 380 86" fill="none">
+            <line x1="24" y1="36" x2="356" y2="36" stroke="#D2D2D7" stroke-width="2" stroke-dasharray="4 4"/>
+            <line x1="24" y1="36" x2="246" y2="36" stroke="#1D1F2A" stroke-width="2.5"/>
+            <line x1="246" y1="36" x2="292" y2="36" stroke="#EF9B25" stroke-width="2.5"/>
+            <circle cx="24" cy="36" r="6" fill="#1D1F2A"/>
+            <circle cx="136" cy="36" r="5" fill="#1D1F2A"/>
+            <circle cx="246" cy="36" r="7" fill="#EF9B25" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="356" cy="36" r="5" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="2"/>
+            <text x="24" y="64" fill="#1D1F2A" font-size="11" font-weight="600">Lagos HQ</text>
+            <text x="136" y="64" text-anchor="middle" fill="#6E6E73" font-size="10">Ogun</text>
+            <text x="246" y="64" text-anchor="middle" fill="#EF9B25" font-size="11" font-weight="600">Abuja</text>
+            <text x="356" y="64" text-anchor="end" fill="#86868B" font-size="10">Kano</text>
+          </svg>
+          <div class="auth-preview__meta">
+            <div><span>Reliability</span><strong>99% On-time</strong></div>
+            <div><span>Coverage</span><strong>Insured + GPS</strong></div>
+            <div><span>Terms</span><strong>60% / 40%</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-aside__foot">
+        <span><i aria-hidden="true"></i>CAC-Registered · Lagos</span>
+        <span><i aria-hidden="true"></i>Nigeria &amp; West Africa</span>
+        <span><i aria-hidden="true"></i>24/7 Dispatch Support</span>
+      </div>
+    </aside>
+
+    <!-- Right Auth Card -->
+    <main class="auth-main" id="auth-main">
+      <div class="auth-mobile-bar">
+        <a href="index.html" aria-label="Back to ZAO website">
+          <img src="assets/img/zao-logo.png" alt="ZAO The Quick Solution" width="777" height="272" />
+        </a>
+        <a href="index.html" class="auth-back">← Home</a>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-card__head">
+          <h2 class="auth-card__title" id="auth-heading">Sign in to ZAO</h2>
+          <p class="auth-card__sub" id="auth-sub">Monitor shipments, consultations, and billing.</p>
+        </div>
+
+        <fieldset class="segmented segmented--two" id="auth-tabs" aria-label="Account mode">
+          <legend class="sr-only">Account mode</legend>
+          <label><input type="radio" name="auth-mode" value="signin" checked /><span>Sign in</span></label>
+          <label><input type="radio" name="auth-mode" value="signup" /><span>Create account</span></label>
+        </fieldset>
+
+        <!-- SIGN IN FORM -->
+        <form id="signin-form" novalidate>
+          <div class="field">
+            <input id="si-email" name="email" type="email" placeholder=" " autocomplete="email" value="amaka@zenithfoods.ng" required />
+            <label for="si-email">Work email</label>
+          </div>
+          <div class="field field--password">
+            <input id="si-password" name="password" type="password" placeholder=" " autocomplete="current-password" value="ZaoDemo2026!" required />
+            <label for="si-password">Password</label>
+            <button type="button" class="field__eye" data-toggle-pass="si-password" aria-label="Show password">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+
+          <div class="auth-row">
+            <label class="checkbox">
+              <input type="checkbox" checked />
+              <span>Keep me signed in</span>
+            </label>
+            <button type="button" class="text-link" id="go-reset">Forgot password?</button>
+          </div>
+
+          <p class="quote__error" id="si-error" role="alert" hidden>Please enter your email and password.</p>
+
+          <button type="submit" class="btn btn--primary btn--block" id="si-submit">
+            <svg class="btn__spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="42" stroke-dashoffset="14" stroke-linecap="round"/></svg>
+            <svg class="btn__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="btn__label">Sign in to Dashboard</span>
+          </button>
+
+          <div class="auth-divider">or explore immediately</div>
+
+          <button type="button" class="btn btn--secondary btn--block" id="demo-enter">
+            Continue with Demo Client Account
+          </button>
+          <button type="button" class="btn btn--secondary btn--block" id="admin-enter" style="margin-top:10px">
+            Sign in to Admin Ops Console
+          </button>
+          <p class="auth-demo-note">
+            Pre-loaded with <strong>Zenith Foods Lagos</strong> (Client) and <strong>ZAO Lagos Ops</strong> (Admin) records in local browser storage.
+          </p>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signup-form" hidden novalidate>
+          <div class="field">
+            <input id="su-name" name="name" type="text" placeholder=" " autocomplete="name" required />
+            <label for="su-name">Full name</label>
+          </div>
+          <div class="field">
+            <input id="su-company" name="company" type="text" placeholder=" " autocomplete="organization" required />
+            <label for="su-company">Company name</label>
+          </div>
+          <div class="field-row-2">
+            <div class="field">
+              <input id="su-email" name="email" type="email" placeholder=" " autocomplete="email" required />
+              <label for="su-email">Business email</label>
+            </div>
+            <div class="field">
+              <input id="su-phone" name="phone" type="tel" placeholder=" " autocomplete="tel" required />
+              <label for="su-phone">Phone number</label>
+            </div>
+          </div>
+
+          <select id="su-corridor" name="corridor" class="select-field" aria-label="Primary corridor">
+            <option value="Interstate Nigeria (West–North / South)">Primary: Interstate Nigeria (West–North / South)</option>
+            <option value="Ghana & West Africa Cross-Border">Primary: Ghana &amp; West Africa Cross-Border</option>
+            <option value="Procurement & Smart Warehousing">Primary: Procurement &amp; Smart Warehousing</option>
+            <option value="Direct EV Imports (Lagos Clearing)">Primary: Direct EV Imports (Lagos Clearing)</option>
+          </select>
+
+          <div class="field field--password">
+            <input id="su-password" name="password" type="password" placeholder=" " autocomplete="new-password" minlength="6" required />
+            <label for="su-password">Create password (min. 6 chars)</label>
+            <button type="button" class="field__eye" data-toggle-pass="su-password" aria-label="Show password">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+
+          <p class="quote__error" id="su-error" role="alert" hidden>Please complete all fields (password at least 6 characters).</p>
+
+          <button type="submit" class="btn btn--primary btn--block" id="su-submit">
+            <svg class="btn__spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="42" stroke-dashoffset="14" stroke-linecap="round"/></svg>
+            <svg class="btn__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="btn__label">Create account</span>
+          </button>
+        </form>
+
+        <!-- FORGOT PASSWORD FORM -->
+        <form id="reset-form" hidden novalidate>
+          <div class="field">
+            <input id="rs-email" name="email" type="email" placeholder=" " autocomplete="email" required />
+            <label for="rs-email">Registered work email</label>
+          </div>
+          <p class="quote__error" id="rs-error" role="alert" hidden>Please enter a valid email address.</p>
+          <button type="submit" class="btn btn--primary btn--block" id="rs-submit">
+            <svg class="btn__spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="42" stroke-dashoffset="14" stroke-linecap="round"/></svg>
+            <span class="btn__label">Send reset link</span>
+          </button>
+          <div class="auth-row" style="justify-content:center;margin-top:16px">
+            <button type="button" class="text-link" id="back-signin">← Back to sign in</button>
+          </div>
+        </form>
+
+        <div class="auth-success-box" id="reset-success" hidden>
+          <div class="auth-success-box__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          </div>
+          <h3>Reset link sent</h3>
+          <p id="reset-sent-msg">Check your inbox for password recovery instructions.</p>
+          <button type="button" class="btn btn--primary btn--sm" id="reset-done-signin">Return to Sign in</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="portal.js" defer></script>
+</body>
+</html>
