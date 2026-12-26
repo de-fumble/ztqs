@@ -1,209 +1,60 @@
-/* ZAO The Quick Solution Ltd — Auth & Client Dashboard Logic */
+/* ZAO The Quick Solution Ltd — Auth & Client Dashboard (Live Supabase) */
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'zao_portal_state_v1';
-  const SESSION_KEY = 'zao_portal_session_v1';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
-  const fmtNGN = (n) => '₦' + new Intl.NumberFormat('en-NG').format(n);
+  const fmtNGN = (n) => '₦' + new Intl.NumberFormat('en-NG').format(Number(n) || 0);
 
   const escapeHTML = (str) =>
-    String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-  const defaultState = () => ({
-    user: {
-      name: 'Amaka Okafor',
-      company: 'Zenith Foods Lagos',
-      email: 'amaka@zenithfoods.ng',
-      phone: '0807 787 9886',
-      address: 'Plot 14, Ikeja Industrial Estate, Lagos'
-    },
-    shipments: [
-      {
-        id: 'ZAO-4821',
-        origin: 'Lagos HQ',
-        destination: 'Abuja FCT',
-        cargo: 'Packaged Grains',
-        weight: '18 Tons',
-        status: 'In Transit',
-        stage: 3,
-        checkpoint: 'Passed Lokoja Bridge · ETA 4h 20m',
-        driver: 'Sadiq Musa · +234 807 787 9886',
-        insured: true,
-        paymentLabel: '40% balance due',
-        balanceDue: 340000
-      },
-      {
-        id: 'ZAO-4795',
-        origin: 'Lagos HQ',
-        destination: 'Accra, Ghana',
-        cargo: 'FMCG Cartons',
-        weight: '12 Tons',
-        status: 'In Transit',
-        stage: 2,
-        checkpoint: 'Seme border customs cleared · En route Accra',
-        driver: 'Chidi Nwosu · +234 916 531 4872',
-        insured: true,
-        paymentLabel: '60% advance paid',
-        balanceDue: 0
-      },
-      {
-        id: 'ZAO-4760',
-        origin: 'Lagos HQ',
-        destination: 'Port Harcourt',
-        cargo: '2026 BYD Seal EV (1 Unit)',
-        weight: '2.1 Tons',
-        status: 'Warehoused',
-        stage: 2,
-        checkpoint: 'Climate-controlled Bay B3, Abraham Adesanya HQ',
-        driver: 'Assigned on dispatch',
-        insured: true,
-        paymentLabel: 'Paid in full',
-        balanceDue: 0
-      },
-      {
-        id: 'ZAO-4712',
-        origin: 'Lagos HQ',
-        destination: 'Kano',
-        cargo: 'CPO Drums',
-        weight: '24 Tons',
-        status: 'Delivered',
-        stage: 4,
-        checkpoint: 'Signed by Kano Warehouse Lead',
-        driver: 'Ibrahim Bello',
-        insured: true,
-        paymentLabel: 'Paid in full',
-        balanceDue: 0
-      }
-    ],
-    addons: [
-      {
-        id: 'feat-warehouse',
-        title: 'Smart Lagos Warehousing',
-        desc: 'Guarded, climate-controlled storage bay with live inventory tracking.',
-        price: 185000,
-        unit: '/ mo',
-        icon: 'warehouse',
-        owned: true
-      },
-      {
-        id: 'feat-gps',
-        title: 'Dedicated GPS Telemetry',
-        desc: 'Live route coordinates and milestone alerts across every Nigerian corridor.',
-        price: 35000,
-        unit: '/ mo',
-        icon: 'gps',
-        owned: true
-      },
-      {
-        id: 'feat-insurance',
-        title: '100% Cargo Insurance Upgrade',
-        desc: 'Full replacement value cover for sensitive FMCG, pharma, or bulk goods.',
-        price: 45000,
-        unit: '/ haul',
-        icon: 'shield',
-        owned: false
-      },
-      {
-        id: 'feat-customs',
-        title: 'Priority Ghana / ECOWAS Clearance',
-        desc: 'Fast-tracked Seme border documentation and customs escort.',
-        price: 120000,
-        unit: '/ shipment',
-        icon: 'globe',
-        owned: false
-      },
-      {
-        id: 'feat-audit',
-        title: 'Express Cost Audit Report',
-        desc: 'Full 12-month savings & margin model by ZAO senior analysts.',
-        price: 75000,
-        unit: 'one-time',
-        icon: 'doc',
-        owned: false
-      },
-      {
-        id: 'feat-ev-pack',
-        title: 'EV Port Clearing & Home Charger',
-        desc: 'Lagos customs VAT-exemption filing plus home charger installation.',
-        price: 250000,
-        unit: 'one-time',
-        icon: 'bolt',
-        owned: false
-      }
-    ],
-    invoices: [
-      {
-        id: 'INV-4821',
-        title: 'Waybill ZAO-4821 · 40% Delivery Balance',
-        date: 'Due on arrival',
-        amount: 340000,
-        paid: false,
-        shipmentId: 'ZAO-4821'
-      },
-      {
-        id: 'INV-4712',
-        title: 'Waybill ZAO-4712 · Kano Haulage Settlement',
-        date: 'Settled Dec 10, 2026',
-        amount: 620000,
-        paid: true,
-        shipmentId: 'ZAO-4712'
-      }
-    ],
-    consultations: [
-      {
-        id: 'CON-104',
-        service: 'Week 1 Free Supply Chain & Cost Audit',
-        mode: 'Virtual / WhatsApp Call',
-        date: '2026-12-18',
-        slot: '11:30 WAT',
-        status: 'Confirmed',
-        notes: 'Reviewing West–North 200+ tons/month retainer discount.'
-      }
-    ]
-  });
-
-  const loadState = () => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const seed = defaultState();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-        return seed;
-      }
-      return JSON.parse(raw);
-    } catch {
-      return defaultState();
-    }
+  const clampPct = (n) => {
+    const v = Math.round(Number(n));
+    return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 80;
+  };
+  const formatSplitTitle = (upfront) => {
+    const u = clampPct(upfront);
+    if (u === 100) return '100% Upfront';
+    if (u === 0) return '100% On Delivery';
+    return `${u}% Upfront / ${100 - u}% On Delivery`;
+  };
+  const formatSplitShort = (upfront) => {
+    const u = clampPct(upfront);
+    if (u === 100) return '100% Upfront';
+    if (u === 0) return '100% Delivery';
+    return `${u}% / ${100 - u}%`;
   };
 
-  const saveState = (state) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota issues
-    }
+  const sb = window.ZAO_SUPABASE?.client || null;
+
+  const setBtnLoading = (btn, loading, labelText) => {
+    if (!btn) return;
+    btn.classList.toggle('is-loading', loading);
+    if (loading) btn.classList.remove('is-done');
+    btn.disabled = loading;
+    const lbl = btn.querySelector('.btn__label');
+    if (lbl && labelText) lbl.textContent = labelText;
   };
 
-  const setSession = (email) => {
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ email, ts: Date.now() }));
-    } catch {}
+  const setBtnDone = (btn, labelText) => {
+    if (!btn) return;
+    btn.classList.remove('is-loading');
+    btn.classList.add('is-done');
+    const lbl = btn.querySelector('.btn__label');
+    if (lbl && labelText) lbl.textContent = labelText;
   };
 
-  const getSession = () => {
-    try {
-      return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-    } catch {
-      return null;
-    }
-  };
-
-  const clearSession = () => {
-    try {
-      localStorage.removeItem(SESSION_KEY);
-    } catch {}
+  const statusBadge = (status) => {
+    const cls =
+      status === 'Delivered' || status === 'Confirmed' || status === 'Completed'
+        ? 'status-badge--delivered'
+        : status === 'Warehoused' || status === 'Pending Approval'
+        ? 'status-badge--warehouse'
+        : status === 'In Transit'
+        ? 'status-badge--transit'
+        : 'status-badge--pending';
+    return `<span class="status-badge ${cls}"><i></i>${escapeHTML(status)}</span>`;
   };
 
   /* =========================================================
@@ -215,8 +66,24 @@
     const signupForm = $('#signup-form');
     const resetForm = $('#reset-form');
     const resetSuccess = $('#reset-success');
+    const resetSuccessTitle = resetSuccess?.querySelector('h3');
     const heading = $('#auth-heading');
     const sub = $('#auth-sub');
+    const siErr = $('#si-error');
+    const suErr = $('#su-error');
+    const rsErr = $('#rs-error');
+    const params = new URLSearchParams(window.location.search);
+    const isAdminRoute = params.get('role') === 'admin';
+
+    const showSuccessBox = (title, msg) => {
+      signinForm.hidden = true;
+      signupForm.hidden = true;
+      resetForm.hidden = true;
+      tabsWrap.hidden = true;
+      if (resetSuccessTitle) resetSuccessTitle.textContent = title;
+      $('#reset-sent-msg').textContent = msg;
+      resetSuccess.hidden = false;
+    };
 
     const setMode = (mode) => {
       signinForm.hidden = mode !== 'signin';
@@ -224,10 +91,15 @@
       resetForm.hidden = mode !== 'reset';
       resetSuccess.hidden = true;
       tabsWrap.hidden = mode === 'reset';
+      if (siErr) siErr.hidden = true;
+      if (suErr) suErr.hidden = true;
+      if (rsErr) rsErr.hidden = true;
 
       if (mode === 'signin') {
-        heading.textContent = 'Sign in to ZAO';
-        sub.textContent = 'Monitor shipments, consultations, and billing.';
+        heading.textContent = isAdminRoute ? 'Admin Ops Sign in' : 'Sign in to ZAO';
+        sub.textContent = isAdminRoute
+          ? 'Manage dispatch, fleet, clients, consultations & revenue.'
+          : 'Monitor shipments, consultations, and billing.';
         const r = tabsWrap.querySelector('input[value="signin"]');
         if (r) r.checked = true;
       } else if (mode === 'signup') {
@@ -241,7 +113,13 @@
       }
     };
 
-    const params = new URLSearchParams(window.location.search);
+    if (isAdminRoute) {
+      $('#si-email').value = 'admin@zaothequicksolution.com';
+      $('#si-password').value = 'ZaoAdmin2026!';
+      heading.textContent = 'Admin Ops Sign in';
+      sub.textContent = 'Manage dispatch, fleet, clients, consultations & revenue.';
+    }
+
     const initialMode = params.get('mode');
     if (initialMode === 'signup' || initialMode === 'reset') setMode(initialMode);
 
@@ -262,108 +140,171 @@
       });
     });
 
-    const enterDashboard = (btn, labelText, target = 'dashboard.html') => {
-      const lbl = btn.querySelector('.btn__label');
-      btn.classList.add('is-loading');
-      btn.disabled = true;
-      if (lbl) lbl.textContent = labelText;
-      setTimeout(() => {
-        btn.classList.remove('is-loading');
-        btn.classList.add('is-done');
-        if (lbl) lbl.textContent = 'Opening portal…';
-        setTimeout(() => {
-          window.location.href = target;
-        }, 280);
-      }, 420);
+    const showErr = (el, msg) => {
+      if (!el) return;
+      el.textContent = msg;
+      el.hidden = false;
     };
 
-    signinForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = $('#si-email').value.trim();
-      const pass = $('#si-password').value;
-      const err = $('#si-error');
-      const ok = email.includes('@') && pass.length >= 4;
-      err.hidden = ok;
-      if (!ok) return;
+    const routeAfterSignIn = async (userId, btn, defaultLabel, forceAdminCheck) => {
+      const { data: profile } = await sb
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle();
 
-      if (email.toLowerCase().startsWith('admin@')) {
-        try { localStorage.setItem('zao_admin_session_v1', JSON.stringify({ email, ts: Date.now() })); } catch {}
-        enterDashboard($('#si-submit'), 'Signing in…', 'admin.html');
+      const role = profile?.role || 'client';
+      if (forceAdminCheck && role !== 'admin') {
+        await sb.auth.signOut();
+        setBtnLoading(btn, false, defaultLabel);
+        showErr(siErr, 'This account does not have Admin Console access.');
         return;
       }
 
-      const state = loadState();
-      if (email !== state.user.email) {
-        state.user.email = email;
-        saveState(state);
+      const target = role === 'admin' ? 'admin.html' : 'dashboard.html';
+      setBtnDone(btn, role === 'admin' ? 'Opening admin…' : 'Opening portal…');
+      setTimeout(() => {
+        window.location.href = target;
+      }, 220);
+    };
+
+    const performSignIn = async (email, password, btn, loadingLabel, forceAdminCheck = false) => {
+      const origLabel = btn.querySelector('.btn__label')?.textContent || 'Sign in to Dashboard';
+      if (!sb) {
+        showErr(siErr, 'Unable to initialize Supabase client. Check your connection and reload.');
+        return;
       }
-      setSession(email);
-      enterDashboard($('#si-submit'), 'Signing in…');
+      siErr.hidden = true;
+      setBtnLoading(btn, true, loadingLabel);
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error || !data?.user) {
+          setBtnLoading(btn, false, origLabel);
+          showErr(siErr, error?.message || 'Sign in failed. Verify your credentials.');
+          return;
+        }
+        await routeAfterSignIn(data.user.id, btn, origLabel, forceAdminCheck);
+      } catch (err) {
+        setBtnLoading(btn, false, origLabel);
+        showErr(siErr, err?.message || 'Network error while signing in.');
+      }
+    };
+
+    signinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('#si-email').value.trim();
+      const pass = $('#si-password').value;
+      if (!email.includes('@') || pass.length < 4) {
+        showErr(siErr, 'Please enter your email and password.');
+        return;
+      }
+      await performSignIn(email, pass, $('#si-submit'), 'Signing in…', isAdminRoute);
     });
 
-    $('#demo-enter').addEventListener('click', () => {
-      const state = loadState();
-      setSession(state.user.email);
-      enterDashboard($('#si-submit'), 'Loading demo…');
+    $('#demo-enter').addEventListener('click', async () => {
+      $('#si-email').value = 'amaka@zenithfoods.ng';
+      $('#si-password').value = 'ZaoDemo2026!';
+      await performSignIn('amaka@zenithfoods.ng', 'ZaoDemo2026!', $('#si-submit'), 'Loading demo…', false);
     });
 
     const adminEnterBtn = $('#admin-enter');
     if (adminEnterBtn) {
-      adminEnterBtn.addEventListener('click', () => {
-        try { localStorage.setItem('zao_admin_session_v1', JSON.stringify({ email: 'admin@zaothequicksolution.com', ts: Date.now() })); } catch {}
-        enterDashboard($('#si-submit'), 'Opening admin…', 'admin.html');
+      adminEnterBtn.addEventListener('click', async () => {
+        $('#si-email').value = 'admin@zaothequicksolution.com';
+        $('#si-password').value = 'ZaoAdmin2026!';
+        await performSignIn('admin@zaothequicksolution.com', 'ZaoAdmin2026!', $('#si-submit'), 'Opening admin…', true);
       });
     }
 
-    if (params.get('role') === 'admin') {
-      $('#si-email').value = 'admin@zaothequicksolution.com';
-      heading.textContent = 'Admin Ops Sign in';
-      sub.textContent = 'Manage dispatch, fleet, clients, consultations & revenue.';
-    }
-
-    signupForm.addEventListener('submit', (e) => {
+    signupForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = $('#su-name').value.trim();
       const company = $('#su-company').value.trim();
       const email = $('#su-email').value.trim();
       const phone = $('#su-phone').value.trim();
+      const corridor = $('#su-corridor').value;
       const pass = $('#su-password').value;
-      const err = $('#su-error');
-      const ok = Boolean(name && company && email.includes('@') && phone && pass.length >= 6);
-      err.hidden = ok;
-      if (!ok) return;
+      if (!name || !company || !email.includes('@') || !phone || pass.length < 6) {
+        showErr(suErr, 'Please complete all fields (password at least 6 characters).');
+        return;
+      }
+      if (!sb) {
+        showErr(suErr, 'Unable to initialize Supabase client. Check your connection and reload.');
+        return;
+      }
 
-      const state = loadState();
-      state.user = {
-        name,
-        company,
-        email,
-        phone,
-        address: 'Lagos, Nigeria'
-      };
-      saveState(state);
-      setSession(email);
-      enterDashboard($('#su-submit'), 'Creating account…');
+      const btn = $('#su-submit');
+      suErr.hidden = true;
+      setBtnLoading(btn, true, 'Creating account…');
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password: pass,
+          options: {
+            data: {
+              full_name: name,
+              company,
+              phone,
+              address: 'Lagos, Nigeria',
+              primary_corridor: corridor
+            }
+          }
+        });
+        if (error) {
+          setBtnLoading(btn, false, 'Create account');
+          showErr(suErr, error.message);
+          return;
+        }
+        if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setBtnLoading(btn, false, 'Create account');
+          showErr(suErr, 'An account with this email already exists. Please sign in instead.');
+          return;
+        }
+        if (data?.session) {
+          setBtnDone(btn, 'Opening portal…');
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 220);
+          return;
+        }
+        setBtnLoading(btn, false, 'Create account');
+        showSuccessBox(
+          'Confirm your email',
+          `We created your portal account for ${email}. Click the confirmation link sent to your inbox, then sign in.`
+        );
+      } catch (err) {
+        setBtnLoading(btn, false, 'Create account');
+        showErr(suErr, err?.message || 'Unable to create account right now.');
+      }
     });
 
-    resetForm.addEventListener('submit', (e) => {
+    resetForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = $('#rs-email').value.trim();
-      const err = $('#rs-error');
-      const ok = email.includes('@');
-      err.hidden = ok;
-      if (!ok) return;
+      if (!email.includes('@')) {
+        showErr(rsErr, 'Please enter a valid email address.');
+        return;
+      }
+      if (!sb) {
+        showErr(rsErr, 'Unable to initialize Supabase client.');
+        return;
+      }
 
       const btn = $('#rs-submit');
-      btn.classList.add('is-loading');
-      btn.disabled = true;
-      setTimeout(() => {
-        btn.classList.remove('is-loading');
-        btn.disabled = false;
-        resetForm.hidden = true;
-        $('#reset-sent-msg').textContent = `Recovery instructions have been sent to ${email}.`;
-        resetSuccess.hidden = false;
-      }, 450);
+      rsErr.hidden = true;
+      setBtnLoading(btn, true, 'Sending…');
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: new URL('auth.html', window.location.href).href
+        });
+        setBtnLoading(btn, false, 'Send reset link');
+        if (error) {
+          showErr(rsErr, error.message);
+          return;
+        }
+        showSuccessBox('Reset link sent', `Recovery instructions have been sent to ${email}.`);
+      } catch (err) {
+        setBtnLoading(btn, false, 'Send reset link');
+        showErr(rsErr, err?.message || 'Unable to send reset link.');
+      }
     });
 
     return;
@@ -374,26 +315,19 @@
      ========================================================= */
   if (!document.body.classList.contains('portal-body')) return;
 
-  // Auth gate: redirect to auth.html if no active session
-  if (!getSession()) {
+  const loader = $('#page-loader');
+  const hideLoader = () => {
+    if (!loader || loader.classList.contains('is-hidden')) return;
+    loader.classList.add('is-hidden');
+    loader.setAttribute('aria-hidden', 'true');
+  };
+  const loaderFallback = setTimeout(hideLoader, 2500);
+
+  if (!sb) {
+    hideLoader();
     window.location.replace('auth.html');
     return;
   }
-
-  // Dismiss loader quickly
-  const loader = $('#page-loader');
-  if (loader) {
-    setTimeout(() => {
-      loader.classList.add('is-hidden');
-      loader.setAttribute('aria-hidden', 'true');
-    }, 150);
-  }
-
-  let state = loadState();
-  let currentView = 'overview';
-  let currentFilter = 'all';
-  let searchQuery = '';
-  const cart = { addons: new Set(), invoices: new Set() };
 
   const toastEl = $('#portal-toast');
   let toastTimer = null;
@@ -402,8 +336,27 @@
     toastEl.textContent = msg;
     toastEl.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2800);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3000);
   };
+
+  let authUser = null;
+  let userRole = 'client';
+  let realtimeChannel = null;
+  let refreshTimer = null;
+
+  let state = {
+    user: { name: '', company: '', email: '', phone: '', address: '' },
+    terms: { upfrontPct: 80, deliveryPct: 20, isCustom: false },
+    shipments: [],
+    addons: [],
+    invoices: [],
+    consultations: []
+  };
+
+  let currentView = 'overview';
+  let currentFilter = 'all';
+  let searchQuery = '';
+  const cart = { addons: new Set(), invoices: new Set() };
 
   /* ---------- Sidebar & View Switching ---------- */
   const sidebar = $('#sidebar');
@@ -435,17 +388,14 @@
 
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[data-view]');
-    if (trigger && trigger.dataset.view) {
-      switchView(trigger.dataset.view);
-    }
-    if (e.target.closest('[data-close-modal]')) {
-      closeAllModals();
-    }
+    if (trigger && trigger.dataset.view) switchView(trigger.dataset.view);
+    if (e.target.closest('[data-close-modal]')) closeAllModals();
   });
 
   $('#topbar-book-btn').addEventListener('click', () => switchView('consultations'));
-  $('#signout-btn').addEventListener('click', () => {
-    clearSession();
+  $('#signout-btn').addEventListener('click', async () => {
+    if (realtimeChannel) sb.removeChannel(realtimeChannel);
+    await sb.auth.signOut();
     window.location.href = 'auth.html';
   });
 
@@ -467,15 +417,6 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllModals(); });
 
-  /* ---------- Helpers ---------- */
-  const statusBadge = (status) => {
-    const cls =
-      status === 'Delivered' ? 'status-badge--delivered' :
-      status === 'Warehoused' ? 'status-badge--warehouse' :
-      status === 'In Transit' ? 'status-badge--transit' : 'status-badge--pending';
-    return `<span class="status-badge ${cls}"><i></i>${escapeHTML(status)}</span>`;
-  };
-
   const addonIcons = {
     warehouse: '<path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/>',
     gps: '<circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8Z"/>',
@@ -485,9 +426,128 @@
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
   };
 
+  /* ---------- Data Fetching ---------- */
+  const fetchPortalData = async () => {
+    if (!authUser) return;
+
+    const [profileRes, shipRes, addonRes, userAddonRes, invRes, conRes, settingsRes, clientTermsRes] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
+      sb.from('shipments').select('*').order('created_at', { ascending: false }),
+      sb.from('addons').select('*').order('sort_order', { ascending: true }),
+      userRole === 'admin'
+        ? sb.from('user_addons').select('addon_id')
+        : sb.from('user_addons').select('addon_id').eq('user_id', authUser.id),
+      sb.from('invoices').select('*').order('created_at', { ascending: false }),
+      sb.from('consultations').select('*').order('created_at', { ascending: false }),
+      sb.from('portal_settings').select('default_upfront_pct, payment_split').eq('id', 1).maybeSingle(),
+      sb.from('clients').select('id, company, upfront_pct').limit(20)
+    ]);
+
+    if (profileRes.error) console.error('[ZAO] profile error:', profileRes.error);
+    let profile = profileRes.data;
+    if (!profile) {
+      const meta = authUser.user_metadata || {};
+      const fallbackProfile = {
+        id: authUser.id,
+        role: 'client',
+        full_name: meta.full_name || authUser.email?.split('@')[0] || 'Client User',
+        company: meta.company || '',
+        email: authUser.email || '',
+        phone: meta.phone || '',
+        address: meta.address || 'Lagos, Nigeria'
+      };
+      const ins = await sb.from('profiles').upsert(fallbackProfile, { onConflict: 'id' }).select('*').maybeSingle();
+      profile = ins.data || fallbackProfile;
+    }
+
+    userRole = profile.role || 'client';
+    const backAdmin = $('#back-to-admin-link');
+    if (backAdmin) backAdmin.hidden = userRole !== 'admin';
+
+    const ownedSet = new Set((userAddonRes.data || []).map((x) => x.addon_id));
+    const defaultUpfrontPct = clampPct(settingsRes.data?.default_upfront_pct ?? 80);
+    const companyLower = String(profile.company || '').trim().toLowerCase();
+    const clientRows = clientTermsRes.data || [];
+    const clientRow = clientRows.find((c) => companyLower && String(c.company || '').trim().toLowerCase() === companyLower) || clientRows[0] || null;
+    const isCustomTerms = Boolean(clientRow && clientRow.upfront_pct !== null && clientRow.upfront_pct !== undefined);
+    const upfrontPct = isCustomTerms ? clampPct(clientRow.upfront_pct) : defaultUpfrontPct;
+
+    state = {
+      user: {
+        name: profile.full_name || authUser.email?.split('@')[0] || 'Client User',
+        company: profile.company || 'ZAO Client Account',
+        email: profile.email || authUser.email || '',
+        phone: profile.phone || '',
+        address: profile.address || 'Lagos, Nigeria'
+      },
+      terms: {
+        upfrontPct,
+        deliveryPct: 100 - upfrontPct,
+        isCustom: isCustomTerms
+      },
+      shipments: (shipRes.data || []).map((s) => ({
+        id: s.id,
+        clientName: s.client_name,
+        origin: s.origin,
+        destination: s.destination,
+        cargo: s.cargo,
+        weight: s.weight,
+        status: s.status,
+        stage: Number(s.stage) || 1,
+        checkpoint: s.checkpoint || '',
+        driver: s.driver || 'Assigning fleet lead',
+        insured: Boolean(s.insured),
+        paymentLabel: s.payment_label || `${upfrontPct}% upfront due`,
+        balanceDue: Number(s.balance_due) || 0
+      })),
+      addons: (addonRes.data || [])
+        .filter((a) => a.enabled || ownedSet.has(a.id))
+        .map((a) => ({
+          id: a.id,
+          title: a.title,
+          desc: a.description || '',
+          price: Number(a.price) || 0,
+          unit: a.unit || '/ mo',
+          icon: a.icon || 'doc',
+          enabled: Boolean(a.enabled),
+          owned: ownedSet.has(a.id)
+        })),
+      invoices: (invRes.data || []).map((inv) => ({
+        id: inv.id,
+        title: inv.title,
+        date: inv.due_label || 'Issued today',
+        amount: Number(inv.amount) || 0,
+        paid: Boolean(inv.paid),
+        shipmentId: inv.shipment_id || null
+      })),
+      consultations: (conRes.data || []).map((c) => ({
+        id: c.id,
+        service: c.service,
+        mode: c.mode,
+        date: c.preferred_date,
+        slot: c.slot,
+        status: c.status,
+        notes: c.notes || ''
+      }))
+    };
+
+    const anyErr = shipRes.error || addonRes.error || invRes.error || conRes.error;
+    if (anyErr) {
+      console.error('[ZAO] fetch error:', anyErr);
+      showToast('Some live records could not load. Please refresh.');
+    }
+
+    renderAll();
+  };
+
+  const scheduleRefresh = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => { fetchPortalData().catch(console.error); }, 250);
+  };
+
   /* ---------- Render Functions ---------- */
   const renderUser = () => {
-    const parts = state.user.name.trim().split(/\s+/);
+    const parts = (state.user.name || 'ZAO Client').trim().split(/\s+/);
     const initials = ((parts[0]?.[0] || 'Z') + (parts[1]?.[0] || '')).toUpperCase();
     const shortName = parts[0] + (parts[1] ? ` ${parts[1][0]}.` : '');
     $('#user-initials').textContent = initials;
@@ -518,9 +578,13 @@
   };
 
   const renderSpotlight = () => {
-    const active = state.shipments.find((s) => s.status === 'In Transit') || state.shipments[0];
     const el = $('#spotlight-container');
-    if (!active || !el) return;
+    if (!el) return;
+    const active = state.shipments.find((s) => s.status === 'In Transit') || state.shipments[0];
+    if (!active) {
+      el.innerHTML = `<div class="tracker-card"><p style="font-size:14px;color:var(--ink-2);margin:0">No active shipments yet. Click <strong>Book New Haulage</strong> to schedule your first dispatch.</p></div>`;
+      return;
+    }
     const stages = ['Dispatched', 'Corridor Transit', 'Checkpoint Cleared', 'Delivered'];
     el.innerHTML = `
       <div class="tracker-card">
@@ -560,14 +624,16 @@
 
     const ovBody = $('#overview-shipments-body');
     if (ovBody) {
-      ovBody.innerHTML = state.shipments.slice(0, 4).map((s) => `
-        <tr data-ship-id="${escapeHTML(s.id)}">
-          <td class="td-mono">${escapeHTML(s.id)}</td>
-          <td>${escapeHTML(s.origin)} → ${escapeHTML(s.destination)}</td>
-          <td>${escapeHTML(s.cargo)}<span class="td-sub">${escapeHTML(s.weight)}</span></td>
-          <td>${statusBadge(s.status)}</td>
-        </tr>
-      `).join('');
+      ovBody.innerHTML = state.shipments.length
+        ? state.shipments.slice(0, 4).map((s) => `
+          <tr data-ship-id="${escapeHTML(s.id)}">
+            <td class="td-mono">${escapeHTML(s.id)}</td>
+            <td>${escapeHTML(s.origin)} → ${escapeHTML(s.destination)}</td>
+            <td>${escapeHTML(s.cargo)}<span class="td-sub">${escapeHTML(s.weight)}</span></td>
+            <td>${statusBadge(s.status)}</td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="4" style="text-align:center;color:var(--ink-2);padding:24px">No shipments recorded yet.</td></tr>`;
     }
 
     const fullBody = $('#shipments-table-body');
@@ -635,30 +701,34 @@
     const list = $('#overview-features-list');
     if (!list) return;
     const owned = state.addons.filter((a) => a.owned);
-    list.innerHTML = owned.map((a) => `
-      <div class="consult-item">
-        <div class="consult-item__top">
-          <strong>${escapeHTML(a.title)}</strong>
-          <span class="status-badge status-badge--delivered"><i></i>Active</span>
+    list.innerHTML = owned.length
+      ? owned.map((a) => `
+        <div class="consult-item">
+          <div class="consult-item__top">
+            <strong>${escapeHTML(a.title)}</strong>
+            <span class="status-badge status-badge--delivered"><i></i>Active</span>
+          </div>
+          <p>${escapeHTML(a.desc)}</p>
         </div>
-        <p>${escapeHTML(a.desc)}</p>
-      </div>
-    `).join('');
+      `).join('')
+      : '<p style="font-size:13px;color:var(--ink-2);margin:0">No add-on features active yet. Explore Billing &amp; Features to activate warehousing, GPS, or clearance.</p>';
   };
 
   const renderConsultations = () => {
     const list = $('#consult-list');
     if (!list) return;
-    list.innerHTML = state.consultations.map((c) => `
-      <article class="consult-item">
-        <div class="consult-item__top">
-          <strong>${escapeHTML(c.service)}</strong>
-          <span class="status-badge status-badge--delivered"><i></i>${escapeHTML(c.status)}</span>
-        </div>
-        <p>${escapeHTML(c.date)} · ${escapeHTML(c.slot)} · ${escapeHTML(c.mode)}</p>
-        ${c.notes ? `<p style="color:var(--ink)">“${escapeHTML(c.notes)}”</p>` : ''}
-      </article>
-    `).join('');
+    list.innerHTML = state.consultations.length
+      ? state.consultations.map((c) => `
+        <article class="consult-item">
+          <div class="consult-item__top">
+            <strong>${escapeHTML(c.service)}</strong>
+            ${statusBadge(c.status)}
+          </div>
+          <p>${escapeHTML(c.date)} · ${escapeHTML(c.slot)} · ${escapeHTML(c.mode)}</p>
+          ${c.notes ? `<p style="color:var(--ink)">“${escapeHTML(c.notes)}”</p>` : ''}
+        </article>
+      `).join('')
+      : '<p style="font-size:13px;color:var(--ink-2);margin:0">No consultations scheduled yet.</p>';
   };
 
   const renderBilling = () => {
@@ -695,27 +765,28 @@
 
     const invList = $('#invoice-list');
     if (invList) {
-      invList.innerHTML = state.invoices.map((inv) => {
-        const selected = cart.invoices.has(inv.id);
-        return `
-          <div class="invoice-row">
-            <div>
-              <strong>${escapeHTML(inv.title)}</strong>
-              <span>${escapeHTML(inv.id)} · ${escapeHTML(inv.date)}</span>
+      invList.innerHTML = state.invoices.length
+        ? state.invoices.map((inv) => {
+          const selected = cart.invoices.has(inv.id);
+          return `
+            <div class="invoice-row">
+              <div>
+                <strong>${escapeHTML(inv.title)}</strong>
+                <span>${escapeHTML(inv.id)} · ${escapeHTML(inv.date)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px">
+                <strong style="font-variant-numeric:tabular-nums">${fmtNGN(inv.amount)}</strong>
+                ${inv.paid
+                  ? '<span class="status-badge status-badge--delivered"><i></i>Paid</span>'
+                  : `<button type="button" class="btn btn--sm ${selected ? 'btn--primary' : 'btn--secondary'}" data-toggle-inv="${escapeHTML(inv.id)}">${selected ? 'Selected ✓' : 'Select'}</button>`
+                }
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:12px">
-              <strong style="font-variant-numeric:tabular-nums">${fmtNGN(inv.amount)}</strong>
-              ${inv.paid
-                ? '<span class="status-badge status-badge--delivered"><i></i>Paid</span>'
-                : `<button type="button" class="btn btn--sm ${selected ? 'btn--primary' : 'btn--secondary'}" data-toggle-inv="${escapeHTML(inv.id)}">${selected ? 'Selected ✓' : 'Select'}</button>`
-              }
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('')
+        : '<p style="font-size:13px;color:var(--ink-2);margin:0">No invoices yet.</p>';
     }
 
-    // Checkout summary
     const itemsEl = $('#checkout-items');
     const selectedItems = [];
     cart.addons.forEach((id) => {
@@ -736,8 +807,38 @@
     $('#open-checkout-btn').disabled = total === 0;
   };
 
+  const renderTerms = () => {
+    const u = clampPct(state.terms?.upfrontPct ?? 80);
+    const isCustom = Boolean(state.terms?.isCustom);
+    const balSub = $('#kpi-balance-sub');
+    if (balSub) {
+      balSub.textContent = u === 100
+        ? '100% upfront terms'
+        : u === 0
+        ? '100% due on delivery'
+        : `${100 - u}% delivery balance`;
+    }
+    const shipSub = $('#ship-monitor-sub');
+    if (shipSub) {
+      shipSub.textContent = `Click any waybill to inspect GPS checkpoints, cargo insurance, and ${formatSplitShort(u)} payment status.`;
+    }
+    const invSub = $('#billing-inv-sub');
+    if (invSub) {
+      invSub.textContent = `${formatSplitTitle(u)} payments and feature receipts`;
+    }
+    const nsNote = $('#ns-terms-note');
+    if (nsNote) {
+      nsNote.textContent = `Account payment terms: ${formatSplitTitle(u)}${isCustom ? ' (Custom Admin Terms)' : ''}.`;
+    }
+    const accTerms = $('#acc-terms-val');
+    if (accTerms) {
+      accTerms.textContent = `${formatSplitTitle(u)}${isCustom ? ' · Custom Account Rate' : ' · Standard Terms'}`;
+    }
+  };
+
   const renderAll = () => {
     renderUser();
+    renderTerms();
     renderKPIs();
     renderSpotlight();
     renderShipments();
@@ -747,7 +848,6 @@
   };
 
   /* ---------- Event Wiring ---------- */
-  // Table row click -> Shipment Detail Modal
   document.addEventListener('click', (e) => {
     const row = e.target.closest('tr[data-ship-id]');
     if (row) openShipmentDetail(row.dataset.shipId);
@@ -771,14 +871,12 @@
     }
   });
 
-  // Global search
   $('#global-search').addEventListener('input', (e) => {
     searchQuery = e.target.value;
     if (searchQuery && currentView !== 'shipments') switchView('shipments');
     renderShipments();
   });
 
-  // Shipment filters
   $('#ship-filters').addEventListener('click', (e) => {
     const pill = e.target.closest('[data-filter]');
     if (!pill) return;
@@ -791,12 +889,13 @@
   const openNewShip = () => {
     const d = new Date(Date.now() + 86400000);
     $('#ns-date').value = d.toISOString().split('T')[0];
+    renderTerms();
     openModal('new-shipment-modal');
   };
   $('#open-new-shipment').addEventListener('click', openNewShip);
   $('#qa-new-shipment').addEventListener('click', openNewShip);
 
-  $('#new-shipment-form').addEventListener('submit', (e) => {
+  $('#new-shipment-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const corridor = $('#ns-corridor').value;
     const [origin, destination] = corridor.split(' → ');
@@ -810,16 +909,26 @@
     }
 
     const btn = $('#ns-submit');
-    btn.classList.add('is-loading');
-    btn.disabled = true;
-
-    setTimeout(() => {
-      const code = Math.floor(4830 + Math.random() * 900);
+    setBtnLoading(btn, true, 'Creating waybill…');
+    try {
+      const code = Math.floor(4850 + Math.random() * 4900);
       const id = `ZAO-${code}`;
-      const advAmount = insured ? 245000 : 210000;
+      const u = clampPct(state.terms?.upfrontPct ?? 80);
+      const totalHaul = insured ? 350000 : 300000;
+      const dueAmount = u > 0 ? Math.round(totalHaul * (u / 100)) : totalHaul;
+      const paymentLabel = u === 0 ? '100% due on delivery' : `${u}% upfront due`;
+      const invTitle = u === 0
+        ? `Waybill ${id} · 100% Delivery Settlement`
+        : u === 100
+        ? `Waybill ${id} · 100% Upfront Settlement`
+        : `Waybill ${id} · ${u}% Upfront Payment`;
+      const dueLabel = u === 0 ? 'Due on delivery' : `Pickup ${date}`;
+      const clientName = state.user.company || state.user.name;
 
-      state.shipments.unshift({
+      const shipIns = await sb.from('shipments').insert({
         id,
+        user_id: authUser.id,
+        client_name: clientName,
         origin: origin || 'Lagos HQ',
         destination: destination || 'Abuja FCT',
         cargo,
@@ -829,27 +938,36 @@
         checkpoint: `Scheduled pickup ${date} · Lagos Dispatch`,
         driver: 'Assigning fleet lead',
         insured,
-        paymentLabel: '60% advance due',
-        balanceDue: advAmount
+        payment_label: paymentLabel,
+        balance_due: dueAmount
       });
-      state.invoices.unshift({
-        id: `INV-${code}`,
-        title: `Waybill ${id} · 60% Dispatch Advance`,
-        date: `Pickup ${date}`,
-        amount: advAmount,
-        paid: false,
-        shipmentId: id
-      });
+      if (shipIns.error) throw shipIns.error;
 
-      saveState(state);
-      renderAll();
-      btn.classList.remove('is-loading');
-      btn.disabled = false;
+      const invIns = await sb.from('invoices').insert({
+        id: `INV-${code}`,
+        user_id: authUser.id,
+        client_name: clientName,
+        title: invTitle,
+        due_label: dueLabel,
+        amount: dueAmount,
+        paid: false,
+        shipment_id: id
+      });
+      if (invIns.error) throw invIns.error;
+
+      await fetchPortalData();
       $('#new-shipment-form').reset();
       closeAllModals();
       switchView('shipments');
-      showToast(`Waybill #${id} created. 60% advance invoice added to Billing.`);
-    }, 450);
+      showToast(u === 0
+        ? `Waybill #${id} created. 100% delivery invoice added to Billing.`
+        : `Waybill #${id} created. ${u}% upfront invoice added to Billing.`);
+    } catch (err) {
+      console.error('[ZAO] new shipment error:', err);
+      showToast(err?.message || 'Could not create waybill.');
+    } finally {
+      setBtnLoading(btn, false, 'Create Waybill & Dispatch');
+    }
   });
 
   // Consultations
@@ -866,7 +984,7 @@
     $$('.slot-btn', $('#c-slots')).forEach((b) => b.classList.toggle('is-selected', b === btn));
   });
 
-  $('#consult-form').addEventListener('submit', (e) => {
+  $('#consult-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const service = $('#c-service').value;
     const mode = $('input[name="c-mode"]:checked').value;
@@ -878,43 +996,42 @@
     }
 
     const btn = $('#c-submit');
-    const lbl = btn.querySelector('.btn__label');
-    btn.classList.add('is-loading');
-    btn.disabled = true;
-    lbl.textContent = 'Booking slot…';
-
-    setTimeout(() => {
-      state.consultations.unshift({
-        id: 'CON-' + Math.floor(200 + Math.random() * 700),
+    setBtnLoading(btn, true, 'Booking slot…');
+    try {
+      const id = 'CON-' + Math.floor(200 + Math.random() * 8700);
+      const { error } = await sb.from('consultations').insert({
+        id,
+        user_id: authUser.id,
+        client_name: state.user.company || state.user.name,
         service,
         mode,
-        date,
+        preferred_date: date,
         slot: selectedSlot,
-        status: 'Confirmed',
+        status: 'Pending Approval',
         notes
       });
-      saveState(state);
-      renderConsultations();
-      renderKPIs();
+      if (error) throw error;
 
-      btn.classList.remove('is-loading');
-      btn.classList.add('is-done');
-      lbl.textContent = 'Consultation Booked';
+      await fetchPortalData();
+      setBtnDone(btn, 'Consultation Booked');
       $('#c-notes').value = '';
-      showToast(`Confirmed for ${date} at ${selectedSlot}.`);
-
+      showToast(`Requested ${date} at ${selectedSlot} — awaiting admin confirmation.`);
       setTimeout(() => {
         btn.classList.remove('is-done');
         btn.disabled = false;
-        lbl.textContent = 'Confirm Consultation';
+        const lbl = btn.querySelector('.btn__label');
+        if (lbl) lbl.textContent = 'Confirm Consultation';
       }, 1800);
-    }, 450);
+    } catch (err) {
+      console.error('[ZAO] consultation error:', err);
+      setBtnLoading(btn, false, 'Confirm Consultation');
+      showToast(err?.message || 'Could not book consultation.');
+    }
   });
 
   // Checkout Modal
   const openCheckoutModal = () => {
-    const total = $('#checkout-total').textContent;
-    $('#pm-amount').textContent = total;
+    $('#pm-amount').textContent = $('#checkout-total').textContent;
     openModal('pay-modal');
   };
   $('#open-checkout-btn').addEventListener('click', openCheckoutModal);
@@ -932,85 +1049,151 @@
     showToast('Virtual account 9904281755 copied.');
   });
 
-  $('#pay-form').addEventListener('submit', (e) => {
+  $('#pay-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('#pm-submit');
-    const lbl = btn.querySelector('.btn__label');
-    btn.classList.add('is-loading');
-    btn.disabled = true;
-    lbl.textContent = 'Authorizing payment…';
-
-    setTimeout(() => {
+    setBtnLoading(btn, true, 'Authorizing payment…');
+    try {
       const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      cart.addons.forEach((id) => {
-        const addon = state.addons.find((x) => x.id === id);
-        if (addon && !addon.owned) {
-          addon.owned = true;
-          state.invoices.unshift({
-            id: 'RCT-' + Math.floor(1000 + Math.random() * 8999),
-            title: `Feature Activated · ${addon.title}`,
-            date: `Paid ${todayStr}`,
-            amount: addon.price,
-            paid: true
-          });
-        }
-      });
+      const clientName = state.user.company || state.user.name;
 
-      cart.invoices.forEach((id) => {
+      for (const id of cart.addons) {
+        const addon = state.addons.find((x) => x.id === id);
+        if (!addon || addon.owned) continue;
+        const up = await sb.from('user_addons').upsert(
+          { user_id: authUser.id, addon_id: id },
+          { onConflict: 'user_id,addon_id' }
+        );
+        if (up.error) throw up.error;
+        const rc = await sb.from('invoices').insert({
+          id: 'RCT-' + Math.floor(1000 + Math.random() * 8999),
+          user_id: authUser.id,
+          client_name: clientName,
+          title: `Feature Activated · ${addon.title}`,
+          due_label: `Paid ${todayStr}`,
+          amount: addon.price,
+          paid: true
+        });
+        if (rc.error) throw rc.error;
+      }
+
+      for (const id of cart.invoices) {
         const inv = state.invoices.find((x) => x.id === id);
-        if (inv && !inv.paid) {
-          inv.paid = true;
-          inv.date = `Paid ${todayStr}`;
-          if (inv.shipmentId) {
-            const sh = state.shipments.find((s) => s.id === inv.shipmentId);
-            if (sh) {
-              sh.paymentLabel = 'Paid in full';
-              sh.balanceDue = 0;
-            }
-          }
+        if (!inv || inv.paid) continue;
+        const invUp = await sb.from('invoices')
+          .update({ paid: true, due_label: `Paid ${todayStr}` })
+          .eq('id', inv.id);
+        if (invUp.error) throw invUp.error;
+        if (inv.shipmentId) {
+          const shUp = await sb.from('shipments')
+            .update({ payment_label: 'Paid in full', balance_due: 0 })
+            .eq('id', inv.shipmentId);
+          if (shUp.error) throw shUp.error;
         }
-      });
+      }
 
       cart.addons.clear();
       cart.invoices.clear();
-      saveState(state);
-      renderAll();
+      await fetchPortalData();
 
-      btn.classList.remove('is-loading');
-      btn.classList.add('is-done');
-      lbl.textContent = 'Payment Confirmed';
-      showToast('Payment confirmed. Features & invoices updated.');
-
+      setBtnDone(btn, 'Payment Confirmed');
+      showToast('Payment confirmed. Features & invoices updated live.');
       setTimeout(() => {
         closeAllModals();
         btn.classList.remove('is-done');
         btn.disabled = false;
-        lbl.textContent = 'Authorize Payment';
-      }, 950);
-    }, 650);
+        const lbl = btn.querySelector('.btn__label');
+        if (lbl) lbl.textContent = 'Authorize Payment';
+      }, 900);
+    } catch (err) {
+      console.error('[ZAO] payment error:', err);
+      setBtnLoading(btn, false, 'Authorize Payment');
+      showToast(err?.message || 'Payment update failed.');
+    }
   });
 
   // Account Settings
-  $('#account-form').addEventListener('submit', (e) => {
+  $('#account-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    state.user.name = $('#acc-name').value.trim() || state.user.name;
-    state.user.company = $('#acc-company').value.trim() || state.user.company;
-    state.user.email = $('#acc-email').value.trim() || state.user.email;
-    state.user.phone = $('#acc-phone').value.trim() || state.user.phone;
-    state.user.address = $('#acc-address').value.trim();
-    saveState(state);
-    renderUser();
-    showToast('Company profile saved.');
+    const saveBtn = $('#acc-save');
+    const fullName = $('#acc-name').value.trim() || state.user.name;
+    const company = $('#acc-company').value.trim() || state.user.company;
+    const email = $('#acc-email').value.trim() || state.user.email;
+    const phone = $('#acc-phone').value.trim() || state.user.phone;
+    const address = $('#acc-address').value.trim();
+
+    saveBtn.disabled = true;
+    try {
+      const { error } = await sb.from('profiles')
+        .update({ full_name: fullName, company, email, phone, address })
+        .eq('id', authUser.id);
+      if (error) throw error;
+
+      // Best-effort sync to linked client directory row
+      await sb.from('clients')
+        .update({ company, contact: fullName, email, phone })
+        .eq('user_id', authUser.id);
+
+      await fetchPortalData();
+      showToast('Company profile saved.');
+    } catch (err) {
+      console.error('[ZAO] profile save error:', err);
+      showToast(err?.message || 'Could not save profile.');
+    } finally {
+      saveBtn.disabled = false;
+    }
   });
 
-  $('#reset-demo-btn').addEventListener('click', () => {
-    state = defaultState();
-    cart.addons.clear();
-    cart.invoices.clear();
-    saveState(state);
-    renderAll();
-    showToast('Demo data restored.');
+  // Reset Demo Data
+  $('#reset-demo-btn').addEventListener('click', async () => {
+    try {
+      const { error } = await sb.rpc('reset_client_demo_data');
+      if (error) throw error;
+      cart.addons.clear();
+      cart.invoices.clear();
+      await fetchPortalData();
+      showToast('Demo data restored in Supabase.');
+    } catch (err) {
+      console.error('[ZAO] reset error:', err);
+      showToast(err?.message || 'Could not reset demo data.');
+    }
   });
 
-  renderAll();
+  /* ---------- Bootstrap ---------- */
+  const initDashboard = async () => {
+    try {
+      const { data: sessionData, error } = await sb.auth.getSession();
+      if (error || !sessionData?.session?.user) {
+        window.location.replace('auth.html');
+        return;
+      }
+      authUser = sessionData.session.user;
+
+      await fetchPortalData();
+
+      realtimeChannel = sb
+        .channel('zao-client-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'invoices' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'consultations' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'addons' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'user_addons' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'clients' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' }, scheduleRefresh)
+        .subscribe();
+
+      sb.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') window.location.replace('auth.html');
+      });
+    } catch (err) {
+      console.error('[ZAO] dashboard init error:', err);
+      showToast('Unable to load live dashboard data.');
+    } finally {
+      clearTimeout(loaderFallback);
+      hideLoader();
+    }
+  };
+
+  initDashboard();
 })();

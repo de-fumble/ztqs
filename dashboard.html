@@ -70,6 +70,10 @@
       </div>
 
       <div class="sidebar__foot">
+        <a href="admin.html" class="sidebar__link" id="back-to-admin-link" hidden>
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+          <span>Admin Console →</span>
+        </a>
         <a href="index.html" class="sidebar__link">
           <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
           <span>Back to Website</span>
@@ -125,7 +129,7 @@
             <article class="kpi-card">
               <span class="kpi-card__label">Outstanding Balance</span>
               <strong class="kpi-card__val" id="kpi-balance">₦340,000</strong>
-              <span class="kpi-card__sub">40% delivery balance</span>
+              <span class="kpi-card__sub" id="kpi-balance-sub">20% delivery balance</span>
             </article>
           </div>
 
@@ -198,7 +202,7 @@
             <div class="panel__head">
               <div>
                 <h2 class="panel__title">Shipment Monitor</h2>
-                <p class="panel__sub">Click any waybill to inspect GPS checkpoints, cargo insurance, and 60% / 40% payment status.</p>
+                <p class="panel__sub" id="ship-monitor-sub">Click any waybill to inspect GPS checkpoints, cargo insurance, and 80% / 20% payment status.</p>
               </div>
               <button type="button" class="btn btn--primary btn--sm" id="open-new-shipment">+ Book Shipment</button>
             </div>
@@ -243,7 +247,7 @@
 
               <label class="sr-only" for="c-service">Consultation topic</label>
               <select id="c-service" class="select-field" required>
-                <option value="Week 1 Free Supply Chain & Cost Audit">Week 1 Free Supply Chain &amp; Cost Audit</option>
+                <option value="Week 1 Supply Chain & Cost Audit">Week 1 Supply Chain &amp; Cost Audit</option>
                 <option value="Interstate & West African Haulage Plan">Interstate &amp; West African Haulage Plan</option>
                 <option value="Procurement & Bulk Sourcing (Nigeria & West Africa)">Procurement &amp; Bulk Sourcing (Nigeria &amp; West Africa)</option>
                 <option value="Smart Lagos Warehousing Allocation">Smart Lagos Warehousing Allocation</option>
@@ -313,7 +317,7 @@
                 <div class="panel__head">
                   <div>
                     <h2 class="panel__title">Shipment Invoices &amp; History</h2>
-                    <p class="panel__sub">60% advance / 40% balance payments and feature receipts</p>
+                    <p class="panel__sub" id="billing-inv-sub">80% upfront / 20% delivery balance payments and feature receipts</p>
                   </div>
                 </div>
                 <div class="invoice-list" id="invoice-list"></div>
@@ -378,6 +382,9 @@
               <div class="field">
                 <input id="acc-address" type="text" placeholder=" " />
                 <label for="acc-address">Delivery / Warehouse Address</label>
+              </div>
+              <div class="bank-box" id="acc-terms-box" style="margin-bottom:16px">
+                <div><span>Payment Terms</span><strong id="acc-terms-val">80% Upfront / 20% On Delivery</strong></div>
               </div>
               <button type="submit" class="btn btn--primary btn--sm" id="acc-save">Save Changes</button>
             </form>
@@ -458,10 +465,11 @@
             <label for="ns-date">Pickup date</label>
           </div>
         </div>
-        <label class="checkbox" style="margin-bottom:18px">
+        <label class="checkbox" style="margin-bottom:12px">
           <input type="checkbox" id="ns-insured" checked />
           <span>Include ZAO Full Cargo Insurance &amp; GPS Tracking</span>
         </label>
+        <p class="modal__backdrop-note" id="ns-terms-note" style="margin-bottom:14px">Account payment terms: 80% Upfront / 20% On Delivery.</p>
         <button type="submit" class="btn btn--primary btn--block" id="ns-submit">
           <svg class="btn__spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="42" stroke-dashoffset="14" stroke-linecap="round"/></svg>
           <span class="btn__label">Create Waybill &amp; Dispatch</span>
@@ -539,6 +547,8 @@
 
   <div class="toast" id="portal-toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
   <script src="portal.js" defer></script>
 </body>
 </html>

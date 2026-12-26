@@ -171,7 +171,7 @@
               <div class="quick-actions">
                 <button type="button" class="quick-action" id="qa-adm-dispatch">
                   <span class="quick-action__icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-                  <div><strong>Create Client Waybill</strong><span>Assign driver, route &amp; 60% invoice</span></div>
+                  <div><strong>Create Client Waybill</strong><span>Assign driver, route &amp; upfront invoice</span></div>
                   <span class="quick-action__arrow">›</span>
                 </button>
                 <button type="button" class="quick-action" data-view="clients">
@@ -271,7 +271,7 @@
             <div class="panel__head">
               <div>
                 <h2 class="panel__title">Clients &amp; Monthly Retainers</h2>
-                <p class="panel__sub">Manage active business accounts, 200+ tons/mo retainer discounts, and 60% / 40% terms.</p>
+                <p class="panel__sub">Manage active business accounts, 200+ tons/mo retainer discounts, and per-client payment splits (default 80% / 20%).</p>
               </div>
               <button type="button" class="btn btn--primary btn--sm" id="adm-new-client-btn">+ Onboard Client</button>
             </div>
@@ -280,10 +280,10 @@
                 <thead>
                   <tr>
                     <th>Company &amp; Contact</th>
-                    <th>Industry</th>
-                    <th>Primary Corridor</th>
+                    <th>Corridor &amp; Industry</th>
                     <th>Monthly Volume</th>
                     <th>Retainer Tier</th>
+                    <th>Payment Terms</th>
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
@@ -324,7 +324,7 @@
               <div class="panel__head">
                 <div>
                   <h2 class="panel__title">Invoices &amp; Transfer Verification</h2>
-                  <p class="panel__sub">Verify 60% advances, 40% balances, or issue new charges</p>
+                  <p class="panel__sub">Verify upfront payments, delivery balances, or issue new charges</p>
                 </div>
                 <button type="button" class="btn btn--primary btn--xs" id="adm-new-inv-btn">+ Issue Invoice</button>
               </div>
@@ -353,10 +353,11 @@
                   <label for="set-retainer">Retainer Discount Threshold (Tons/Mo)</label>
                 </div>
                 <div class="field">
-                  <input id="set-split" type="text" placeholder=" " value="60% Advance / 40% On Delivery" required />
-                  <label for="set-split">Standard Payment Terms</label>
+                  <input id="set-upfront" type="number" min="0" max="100" step="1" placeholder=" " value="80" required />
+                  <label for="set-upfront">Default Upfront % (Balance on Delivery)</label>
                 </div>
               </div>
+              <p class="modal__backdrop-note" id="set-split-preview" style="margin-top:-4px;margin-bottom:14px">Global default: 80% Upfront / 20% On Delivery (applies unless overridden per client).</p>
               <button type="submit" class="btn btn--primary btn--sm">Save Policy Settings</button>
             </form>
 
@@ -438,9 +439,9 @@
 
         <div class="field-row-2" style="align-items:center;margin-bottom:16px">
           <select id="asm-payment" class="select-field" style="margin-bottom:0" aria-label="Payment status">
-            <option value="60% advance due">60% advance due</option>
-            <option value="60% advance paid">60% advance paid</option>
-            <option value="40% balance due">40% balance due</option>
+            <option value="80% upfront due">80% upfront due</option>
+            <option value="80% upfront paid">80% upfront paid</option>
+            <option value="20% balance due">20% balance due</option>
             <option value="Paid in full">Paid in full</option>
           </select>
           <label class="switch">
@@ -463,6 +464,7 @@
       </div>
       <form id="adm-create-ship-form" novalidate>
         <select id="acs-client" class="select-field" aria-label="Client"></select>
+        <p class="modal__backdrop-note" id="acs-terms-preview" style="margin-top:-6px">Client terms: 80% Upfront / 20% On Delivery</p>
         <select id="acs-corridor" class="select-field" aria-label="Corridor">
           <option value="Lagos HQ → Abuja FCT">Lagos HQ → Abuja FCT</option>
           <option value="Lagos HQ → Kano">Lagos HQ → Kano (West–North)</option>
@@ -525,6 +527,11 @@
             <label for="ac-tons">Est. Tons / Month</label>
           </div>
         </div>
+        <div class="field">
+          <input id="ac-upfront" type="number" min="0" max="100" step="1" placeholder=" " value="80" required />
+          <label for="ac-upfront">Upfront Payment % (Default 80% — Remainder on Delivery)</label>
+        </div>
+        <p class="modal__backdrop-note" id="ac-split-preview" style="margin-top:-6px">Terms: 80% Upfront / 20% On Delivery</p>
         <button type="submit" class="btn btn--primary btn--block">Save Client Account</button>
       </form>
     </div>
@@ -559,6 +566,8 @@
 
   <div class="toast" id="portal-toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
   <script src="admin.js" defer></script>
 </body>
 </html>

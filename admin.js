@@ -1,181 +1,46 @@
-/* ZAO The Quick Solution Ltd — Admin Operations Console Logic */
+/* ZAO The Quick Solution Ltd — Admin Operations Console (Live Supabase) */
 (() => {
   'use strict';
 
-  const ADMIN_STATE_KEY = 'zao_admin_state_v1';
-  const ADMIN_SESSION_KEY = 'zao_admin_session_v1';
-  const CLIENT_STATE_KEY = 'zao_portal_state_v1';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const fmtNGN = (n) => '₦' + new Intl.NumberFormat('en-NG').format(Number(n) || 0);
 
   const escapeHTML = (str) =>
-    String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-  // Auth gate: redirect to auth.html?role=admin if no admin session
-  const getAdminSession = () => {
-    try { return JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null'); } catch { return null; }
+  const clampPct = (n) => {
+    const v = Math.round(Number(n));
+    return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 80;
   };
-  if (!getAdminSession()) {
+  const formatSplitTitle = (upfront) => {
+    const u = clampPct(upfront);
+    if (u === 100) return '100% Upfront';
+    if (u === 0) return '100% On Delivery';
+    return `${u}% Upfront / ${100 - u}% On Delivery`;
+  };
+  const formatSplitShort = (upfront) => {
+    const u = clampPct(upfront);
+    if (u === 100) return '100% Upfront';
+    if (u === 0) return '100% Delivery';
+    return `${u}% / ${100 - u}%`;
+  };
+
+  const sb = window.ZAO_SUPABASE?.client || null;
+
+  const loader = $('#page-loader');
+  const hideLoader = () => {
+    if (!loader || loader.classList.contains('is-hidden')) return;
+    loader.classList.add('is-hidden');
+    loader.setAttribute('aria-hidden', 'true');
+  };
+  const loaderFallback = setTimeout(hideLoader, 2500);
+
+  if (!sb) {
+    hideLoader();
     window.location.replace('auth.html?role=admin');
     return;
   }
-
-  // Dismiss page loader
-  const loader = $('#page-loader');
-  if (loader) {
-    setTimeout(() => {
-      loader.classList.add('is-hidden');
-      loader.setAttribute('aria-hidden', 'true');
-    }, 120);
-  }
-
-  const defaultAdminState = () => ({
-    policy: {
-      hq: 'A3 551 HFP Complex, opp. Abraham Adesanya Estate, Lagos State',
-      retainerTons: 200,
-      paymentSplit: '60% Advance / 40% On Delivery'
-    },
-    shipments: [
-      { id: 'ZAO-4821', client: 'Zenith Foods Lagos', origin: 'Lagos HQ', destination: 'Abuja FCT', cargo: 'Packaged Grains', weight: '18 Tons', status: 'In Transit', stage: 3, checkpoint: 'Passed Lokoja Bridge · ETA 4h 20m', driver: 'Sadiq Musa · Truck KTU-412XA', insured: true, paymentLabel: '40% balance due' },
-      { id: 'ZAO-4795', client: 'Zenith Foods Lagos', origin: 'Lagos HQ', destination: 'Accra, Ghana', cargo: 'FMCG Cartons', weight: '12 Tons', status: 'In Transit', stage: 2, checkpoint: 'Seme border customs cleared · En route Accra', driver: 'Chidi Nwosu · Truck LSR-889KM', insured: true, paymentLabel: '60% advance paid' },
-      { id: 'ZAO-4834', client: 'Doğtaş Exclusive', origin: 'Lagos HQ', destination: 'Port Harcourt', cargo: 'Flat-pack Furniture', weight: '14 Tons', status: 'In Transit', stage: 2, checkpoint: 'Passed Benin Bypass · GPS Active', driver: 'Kunle Adeyemi · Truck APP-204XY', insured: true, paymentLabel: '60% advance paid' },
-      { id: 'ZAO-4839', client: 'Imperial Beverages (IBL)', origin: 'Lagos HQ', destination: 'Kano', cargo: 'Palletized Beverages', weight: '26 Tons', status: 'Warehoused', stage: 1, checkpoint: 'Staged at Bay A1 · Ready for West–North haul', driver: 'Tunde Bakare · Truck EKY-510BD', insured: true, paymentLabel: '60% advance due' },
-      { id: 'ZAO-4760', client: 'Zenith Foods Lagos', origin: 'Lagos HQ', destination: 'Port Harcourt', cargo: '2026 BYD Seal EV (1 Unit)', weight: '2.1 Tons', status: 'Warehoused', stage: 2, checkpoint: 'Climate-controlled Bay B3, Abraham Adesanya HQ', driver: 'Assigned on dispatch', insured: true, paymentLabel: 'Paid in full' },
-      { id: 'ZAO-4712', client: 'Zenith Foods Lagos', origin: 'Lagos HQ', destination: 'Kano', cargo: 'CPO Drums', weight: '24 Tons', status: 'Delivered', stage: 4, checkpoint: 'Signed by Kano Warehouse Lead', driver: 'Ibrahim Bello · Truck KTU-901QA', insured: true, paymentLabel: 'Paid in full' }
-    ],
-    bays: [
-      { id: 'Bay A1', name: 'FMCG & Grains Storage', specs: 'Guarded · Climate-monitored', usedPct: 82, tons: '164 / 200T', status: 'Operational' },
-      { id: 'Bay B3', name: 'EV Holding & Delicate Cargo', specs: 'Climate-controlled · CCTV 24/7', usedPct: 54, tons: '13 / 24 Units', status: 'Operational' },
-      { id: 'Bay C2', name: 'Industrial & Construction', specs: 'Heavy pallet racking · Forklift bay', usedPct: 71, tons: '215 / 300T', status: 'Operational' },
-      { id: 'Bay D1', name: 'Ghana / West Africa Staging', specs: 'Customs-sealed export zone', usedPct: 45, tons: '68 / 150T', status: 'Operational' }
-    ],
-    fleet: [
-      { unit: 'KTU-412XA', driver: 'Sadiq Musa', phone: '0807 787 9886', capacity: '30 Tons', corridor: 'Lagos → Abuja / Kano', ping: '2m ago · Lokoja', status: 'On Route' },
-      { unit: 'LSR-889KM', driver: 'Chidi Nwosu', phone: '0916 531 4872', capacity: '20 Tons', corridor: 'Lagos → Accra, Ghana', ping: '4m ago · Seme', status: 'On Route' },
-      { unit: 'APP-204XY', driver: 'Kunle Adeyemi', phone: '0905 308 0810', capacity: '20 Tons', corridor: 'Lagos → Benin / PHC', ping: '1m ago · Ore', status: 'On Route' },
-      { unit: 'EKY-510BD', driver: 'Tunde Bakare', phone: '0803 442 1180', capacity: '30 Tons', corridor: 'Lagos → Kano (West–North)', ping: 'HQ Bay A1', status: 'Loading at HQ' },
-      { unit: 'KTU-901QA', driver: 'Ibrahim Bello', phone: '0809 211 9044', capacity: '25 Tons', corridor: 'Ogun / Osun Shuttle', ping: 'HQ Yard', status: 'Available' }
-    ],
-    clients: [
-      { id: 'CL-01', company: 'Zenith Foods Lagos', contact: 'Amaka Okafor', phone: '0807 787 9886', industry: 'FMCG', corridor: 'West–North & Ghana', tons: 220, status: 'Active' },
-      { id: 'CL-02', company: 'Doğtaş Exclusive', contact: 'Musa Aliyu', phone: '0805 118 2209', industry: 'Retail / Furniture', corridor: 'Lagos → PHC & Abuja', tons: 95, status: 'Active' },
-      { id: 'CL-03', company: 'Imperial Beverages (IBL)', contact: 'Chinedu Eze', phone: '0809 302 4412', industry: 'FMCG', corridor: 'West–North (Kano)', tons: 260, status: 'Active' },
-      { id: 'CL-04', company: 'ORCA', contact: 'Femi Adeola', phone: '0812 880 3100', industry: 'Manufacturing', corridor: 'Ogun, Osun & Benin', tons: 145, status: 'Active' },
-      { id: 'CL-05', company: 'VICA Golden Construction', contact: 'Kelechi Obi', phone: '0806 551 7740', industry: 'Construction', corridor: 'Delta & Calabar', tons: 180, status: 'Audit Week 1' },
-      { id: 'CL-06', company: 'Bedmate Furniture', contact: 'Tola Williams', phone: '0803 910 2255', industry: 'Manufacturing', corridor: 'Lagos → Abuja', tons: 75, status: 'Active' }
-    ],
-    consultations: [
-      { id: 'CON-104', client: 'Zenith Foods Lagos', service: 'Week 1 Free Supply Chain & Cost Audit', mode: 'Virtual / WhatsApp Call', date: '2026-12-18', slot: '11:30 WAT', status: 'Pending Approval', notes: 'Reviewing 200+ tons/month retainer discount.' },
-      { id: 'CON-102', client: 'VICA Golden Construction', service: 'Interstate & West African Haulage Plan', mode: 'Lagos HQ (Abraham Adesanya)', date: '2026-12-19', slot: '14:30 WAT', status: 'Confirmed', notes: 'Delta & Calabar steel haulage scheduling.' }
-    ],
-    features: [
-      { id: 'feat-warehouse', title: 'Smart Lagos Warehousing', unit: '/ mo', price: 185000, enabled: true },
-      { id: 'feat-gps', title: 'Dedicated GPS Telemetry', unit: '/ mo', price: 35000, enabled: true },
-      { id: 'feat-insurance', title: '100% Cargo Insurance Upgrade', unit: '/ haul', price: 45000, enabled: true },
-      { id: 'feat-customs', title: 'Priority Ghana / ECOWAS Clearance', unit: '/ shipment', price: 120000, enabled: true },
-      { id: 'feat-audit', title: 'Express Cost Audit Report', unit: 'one-time', price: 75000, enabled: true },
-      { id: 'feat-ev-pack', title: 'EV Port Clearing & Home Charger', unit: 'one-time', price: 250000, enabled: true }
-    ],
-    invoices: [
-      { id: 'INV-4839', client: 'Imperial Beverages (IBL)', title: 'Waybill ZAO-4839 · 60% Dispatch Advance', date: 'Pending transfer check', amount: 1480000, paid: false },
-      { id: 'INV-4821', client: 'Zenith Foods Lagos', title: 'Waybill ZAO-4821 · 40% Delivery Balance', date: 'Due on arrival', amount: 340000, paid: false, shipmentId: 'ZAO-4821' },
-      { id: 'INV-4834', client: 'Doğtaş Exclusive', title: 'Waybill ZAO-4834 · 60% Dispatch Advance', date: 'Paid Dec 15, 2026', amount: 890000, paid: true },
-      { id: 'INV-4712', client: 'Zenith Foods Lagos', title: 'Waybill ZAO-4712 · Kano Settlement', date: 'Paid Dec 10, 2026', amount: 620000, paid: true }
-    ],
-    baseRevenue: 13310000
-  });
-
-  const loadClientState = () => {
-    try { return JSON.parse(localStorage.getItem(CLIENT_STATE_KEY) || 'null'); } catch { return null; }
-  };
-
-  const loadAdminState = () => {
-    let adm;
-    try {
-      const raw = localStorage.getItem(ADMIN_STATE_KEY);
-      adm = raw ? JSON.parse(raw) : defaultAdminState();
-    } catch {
-      adm = defaultAdminState();
-    }
-
-    // Merge any new consultations or shipments created in Client Portal
-    const cs = loadClientState();
-    if (cs) {
-      (cs.consultations || []).forEach((c) => {
-        if (!adm.consultations.some((x) => x.id === c.id)) {
-          adm.consultations.unshift({
-            id: c.id,
-            client: cs.user?.company || 'Client Account',
-            service: c.service,
-            mode: c.mode,
-            date: c.date,
-            slot: c.slot,
-            status: c.status === 'Confirmed' ? 'Pending Approval' : c.status,
-            notes: c.notes || ''
-          });
-        }
-      });
-      (cs.shipments || []).forEach((s) => {
-        if (!adm.shipments.some((x) => x.id === s.id)) {
-          adm.shipments.unshift({ ...s, client: cs.user?.company || 'Client Account' });
-        }
-      });
-      (cs.invoices || []).forEach((inv) => {
-        const existing = adm.invoices.find((x) => x.id === inv.id);
-        if (!existing) {
-          adm.invoices.unshift({ ...inv, client: cs.user?.company || 'Client Account' });
-        } else if (inv.paid && !existing.paid) {
-          existing.paid = true;
-          existing.date = inv.date;
-        }
-      });
-    }
-    return adm;
-  };
-
-  const syncToClientState = (adm) => {
-    const cs = loadClientState();
-    if (!cs) return;
-    try {
-      // Sync feature prices
-      (cs.addons || []).forEach((a) => {
-        const f = adm.features.find((x) => x.id === a.id);
-        if (f) a.price = f.price;
-      });
-      // Sync matching Zenith/client shipments & invoices
-      (cs.shipments || []).forEach((s) => {
-        const as = adm.shipments.find((x) => x.id === s.id);
-        if (as) {
-          s.status = as.status;
-          s.stage = as.stage;
-          s.checkpoint = as.checkpoint;
-          s.driver = as.driver;
-          s.insured = as.insured;
-          s.paymentLabel = as.paymentLabel;
-        }
-      });
-      (cs.invoices || []).forEach((inv) => {
-        const ai = adm.invoices.find((x) => x.id === inv.id);
-        if (ai) {
-          inv.paid = ai.paid;
-          inv.date = ai.date;
-        }
-      });
-      (cs.consultations || []).forEach((c) => {
-        const ac = adm.consultations.find((x) => x.id === c.id);
-        if (ac) c.status = ac.status;
-      });
-      localStorage.setItem(CLIENT_STATE_KEY, JSON.stringify(cs));
-    } catch {}
-  };
-
-  let state = loadAdminState();
-  const saveAdminState = () => {
-    try { localStorage.setItem(ADMIN_STATE_KEY, JSON.stringify(state)); } catch {}
-    syncToClientState(state);
-  };
-  saveAdminState();
 
   /* ---------- Toast ---------- */
   const toastEl = $('#portal-toast');
@@ -185,7 +50,27 @@
     toastEl.textContent = msg;
     toastEl.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2800);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3000);
+  };
+
+  let realtimeChannel = null;
+  let refreshTimer = null;
+
+  let state = {
+    policy: {
+      hq: 'A3 551 HFP Complex, opp. Abraham Adesanya Estate, Lagos State',
+      retainerTons: 200,
+      defaultUpfrontPct: 80,
+      paymentSplit: '80% Upfront / 20% On Delivery'
+    },
+    baseRevenue: 13310000,
+    shipments: [],
+    bays: [],
+    fleet: [],
+    clients: [],
+    consultations: [],
+    features: [],
+    invoices: []
   };
 
   /* ---------- Sidebar & View Switching ---------- */
@@ -228,8 +113,9 @@
     if (e.target.closest('[data-close-modal]')) closeAllModals();
   });
 
-  $('#adm-signout-btn').addEventListener('click', () => {
-    try { localStorage.removeItem(ADMIN_SESSION_KEY); } catch {}
+  $('#adm-signout-btn').addEventListener('click', async () => {
+    if (realtimeChannel) sb.removeChannel(realtimeChannel);
+    await sb.auth.signOut();
     window.location.href = 'auth.html?role=admin';
   });
 
@@ -253,12 +139,149 @@
     const cls =
       status === 'Delivered' || status === 'Confirmed' || status === 'Operational' || status === 'Active' || status === 'Completed' || status === 'Available'
         ? 'status-badge--delivered'
-        : status === 'Warehoused' || status === 'Loading at HQ'
+        : status === 'Warehoused' || status === 'Loading at HQ' || status === 'Pending Approval' || status === 'Audit Week 1'
         ? 'status-badge--warehouse'
         : status === 'Maintenance' || status === 'Suspended'
         ? 'status-badge--danger'
         : 'status-badge--transit';
     return `<span class="status-badge ${cls}"><i></i>${escapeHTML(status)}</span>`;
+  };
+
+  /* ---------- Live Data Fetch ---------- */
+  const refreshAdminData = async () => {
+    const [settingsRes, shipRes, bayRes, fleetRes, clientRes, conRes, addonRes, invRes] = await Promise.all([
+      sb.from('portal_settings').select('*').eq('id', 1).maybeSingle(),
+      sb.from('shipments').select('*').order('created_at', { ascending: false }),
+      sb.from('warehouse_bays').select('*').order('sort_order', { ascending: true }),
+      sb.from('fleet_units').select('*').order('sort_order', { ascending: true }),
+      sb.from('clients').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
+      sb.from('consultations').select('*').order('created_at', { ascending: false }),
+      sb.from('addons').select('*').order('sort_order', { ascending: true }),
+      sb.from('invoices').select('*').order('created_at', { ascending: false })
+    ]);
+
+    const firstErr = settingsRes.error || shipRes.error || bayRes.error || fleetRes.error || clientRes.error || conRes.error || addonRes.error || invRes.error;
+    if (firstErr) {
+      console.error('[ZAO Admin] fetch error:', firstErr);
+      showToast('Some live records could not load. Please refresh.');
+    }
+
+    const s = settingsRes.data;
+    const defaultUpfrontPct = clampPct(s?.default_upfront_pct ?? 80);
+    state = {
+      policy: {
+        hq: s?.hq_address || 'A3 551 HFP Complex, opp. Abraham Adesanya Estate, Lagos State',
+        retainerTons: Number(s?.retainer_tons) || 200,
+        defaultUpfrontPct,
+        paymentSplit: s?.payment_split || formatSplitTitle(defaultUpfrontPct)
+      },
+      baseRevenue: Number(s?.base_revenue ?? 13310000),
+      shipments: (shipRes.data || []).map((x) => ({
+        id: x.id,
+        userId: x.user_id || null,
+        client: x.client_name,
+        origin: x.origin,
+        destination: x.destination,
+        cargo: x.cargo,
+        weight: x.weight,
+        status: x.status,
+        stage: Number(x.stage) || 1,
+        checkpoint: x.checkpoint || '',
+        driver: x.driver || '',
+        insured: Boolean(x.insured),
+        paymentLabel: x.payment_label || `${defaultUpfrontPct}% upfront due`,
+        balanceDue: Number(x.balance_due) || 0
+      })),
+      bays: (bayRes.data || []).map((b) => ({
+        id: b.id,
+        name: b.name,
+        specs: b.specs,
+        usedPct: Number(b.used_pct) || 0,
+        tons: b.tons_label,
+        status: b.status
+      })),
+      fleet: (fleetRes.data || []).map((f) => ({
+        unit: f.unit,
+        driver: f.driver,
+        phone: f.phone,
+        capacity: f.capacity,
+        corridor: f.corridor,
+        ping: f.ping,
+        status: f.status
+      })),
+      clients: (clientRes.data || []).map((c) => ({
+        id: c.id,
+        userId: c.user_id || null,
+        company: c.company,
+        contact: c.contact,
+        email: c.email || '',
+        phone: c.phone,
+        industry: c.industry,
+        corridor: c.corridor,
+        tons: Number(c.tons) || 0,
+        upfrontPct: c.upfront_pct === null || c.upfront_pct === undefined ? null : clampPct(c.upfront_pct),
+        status: c.status
+      })),
+      consultations: (conRes.data || []).map((c) => ({
+        id: c.id,
+        userId: c.user_id || null,
+        client: c.client_name,
+        service: c.service,
+        mode: c.mode,
+        date: c.preferred_date,
+        slot: c.slot,
+        status: c.status,
+        notes: c.notes || ''
+      })),
+      features: (addonRes.data || []).map((a) => ({
+        id: a.id,
+        title: a.title,
+        unit: a.unit,
+        price: Number(a.price) || 0,
+        enabled: Boolean(a.enabled)
+      })),
+      invoices: (invRes.data || []).map((i) => ({
+        id: i.id,
+        userId: i.user_id || null,
+        client: i.client_name,
+        title: i.title,
+        date: i.due_label || 'Issued today',
+        amount: Number(i.amount) || 0,
+        paid: Boolean(i.paid),
+        shipmentId: i.shipment_id || null
+      }))
+    };
+
+    renderAll();
+  };
+
+  const scheduleRefresh = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => { refreshAdminData().catch(console.error); }, 250);
+  };
+
+  const findClientUserId = (companyName) => {
+    const target = String(companyName || '').trim().toLowerCase();
+    const match = state.clients.find((c) => c.company.trim().toLowerCase() === target && c.userId);
+    return match ? match.userId : null;
+  };
+
+  const getEffectiveUpfront = (clientObjOrName) => {
+    const client = typeof clientObjOrName === 'string'
+      ? state.clients.find((c) => c.company.trim().toLowerCase() === clientObjOrName.trim().toLowerCase())
+      : clientObjOrName;
+    if (client && client.upfrontPct !== null && client.upfrontPct !== undefined) {
+      return clampPct(client.upfrontPct);
+    }
+    return clampPct(state.policy.defaultUpfrontPct ?? 80);
+  };
+
+  const updateCreateShipTermsPreview = () => {
+    const preview = $('#acs-terms-preview');
+    const sel = $('#acs-client');
+    if (!preview || !sel) return;
+    const eff = getEffectiveUpfront(sel.value);
+    preview.textContent = `Client terms: ${formatSplitTitle(eff)}`;
   };
 
   /* ---------- Renderers ---------- */
@@ -278,7 +301,6 @@
     consultBadge.textContent = String(pendingConsults);
     consultBadge.hidden = pendingConsults === 0;
 
-    // Action & Approval Queue
     const q = [];
     state.invoices.filter((i) => !i.paid).slice(0, 2).forEach((inv) => {
       q.push(`
@@ -329,7 +351,6 @@
       ? q.join('')
       : '<p style="font-size:13px;color:var(--ink-2)">All pending approvals, transfers, and dispatches are clear.</p>';
 
-    // Corridor Meters
     const corridors = [
       { label: 'Lagos → Abuja & Kano (West–North)', val: '42%', pct: 84, accent: true },
       { label: 'Lagos → Accra, Ghana (West Africa)', val: '26%', pct: 62, accent: false },
@@ -343,7 +364,6 @@
       </div>
     `).join('');
 
-    // Warehouse bay summary
     $('#adm-overview-bays').innerHTML = state.bays.map((b) => `
       <div class="meter-row">
         <div class="meter-row__top"><strong>${escapeHTML(b.id)} · ${escapeHTML(b.name)}</strong><span>${escapeHTML(b.tons)} (${b.usedPct}%)</span></div>
@@ -415,18 +435,32 @@
 
   const renderClients = () => {
     const threshold = Number(state.policy.retainerTons) || 200;
+    const defPct = clampPct(state.policy.defaultUpfrontPct ?? 80);
     const q = searchQuery.trim().toLowerCase();
     const list = state.clients.filter((c) => !q || c.company.toLowerCase().includes(q) || c.contact.toLowerCase().includes(q));
 
     $('#adm-clients-body').innerHTML = list.map((c) => {
       const discount = c.tons >= threshold;
+      const eff = getEffectiveUpfront(c);
+      const isCustom = c.upfrontPct !== null && c.upfrontPct !== undefined;
       return `
         <tr>
           <td><strong>${escapeHTML(c.company)}</strong><span class="td-sub">${escapeHTML(c.contact)} · ${escapeHTML(c.phone)}</span></td>
-          <td>${escapeHTML(c.industry)}</td>
-          <td>${escapeHTML(c.corridor)}</td>
+          <td>${escapeHTML(c.corridor)}<span class="td-sub">${escapeHTML(c.industry)}</span></td>
           <td class="td-mono">${c.tons} T/mo</td>
-          <td>${discount ? '<span class="status-badge status-badge--delivered"><i></i>200+T Retainer Discount</span>' : '<span class="status-badge status-badge--pending">Standard Per-Ton</span>'}</td>
+          <td>${discount ? `<span class="status-badge status-badge--delivered"><i></i>${threshold}+T Retainer Discount</span>` : '<span class="status-badge status-badge--pending">Standard Per-Ton</span>'}</td>
+          <td>
+            <div class="split-control">
+              <div class="split-control__inputs">
+                <input type="number" min="0" max="100" step="1" class="inline-price inline-price--pct" value="${eff}" data-client-upfront="${escapeHTML(c.id)}" aria-label="Upfront percentage for ${escapeHTML(c.company)}" />
+                <span style="font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums">% / <strong style="color:var(--ink)" data-client-deliv="${escapeHTML(c.id)}">${100 - eff}%</strong></span>
+                <button type="button" class="btn btn--secondary btn--xs" data-save-client-split="${escapeHTML(c.id)}">Save</button>
+              </div>
+              <span class="td-sub">${isCustom
+                ? `Custom split · <button type="button" class="text-link" style="font-size:11px" data-reset-client-split="${escapeHTML(c.id)}">Reset (${defPct}/${100 - defPct})</button>`
+                : `Default (${defPct}% / ${100 - defPct}%)`}</span>
+            </div>
+          </td>
           <td>${statusBadge(c.status)}</td>
           <td>
             <button type="button" class="btn btn--secondary btn--xs" data-toggle-client="${escapeHTML(c.id)}">
@@ -439,22 +473,24 @@
   };
 
   const renderConsultations = () => {
-    $('#adm-consult-list').innerHTML = state.consultations.map((c) => `
-      <article class="consult-item">
-        <div class="consult-item__top">
-          <div>
-            <strong>${escapeHTML(c.client)} — ${escapeHTML(c.service)}</strong>
-            <p>${escapeHTML(c.date)} · ${escapeHTML(c.slot)} · ${escapeHTML(c.mode)}</p>
+    $('#adm-consult-list').innerHTML = state.consultations.length
+      ? state.consultations.map((c) => `
+        <article class="consult-item">
+          <div class="consult-item__top">
+            <div>
+              <strong>${escapeHTML(c.client)} — ${escapeHTML(c.service)}</strong>
+              <p>${escapeHTML(c.date)} · ${escapeHTML(c.slot)} · ${escapeHTML(c.mode)}</p>
+            </div>
+            ${statusBadge(c.status)}
           </div>
-          ${statusBadge(c.status)}
-        </div>
-        ${c.notes ? `<p style="color:var(--ink)">“${escapeHTML(c.notes)}”</p>` : ''}
-        <div class="action-row">
-          ${c.status === 'Pending Approval' ? `<button type="button" class="btn btn--primary btn--xs" data-adm-confirm-con="${escapeHTML(c.id)}">Confirm Slot</button>` : ''}
-          ${c.status !== 'Completed' ? `<button type="button" class="btn btn--secondary btn--xs" data-adm-complete-con="${escapeHTML(c.id)}">Mark Completed</button>` : ''}
-        </div>
-      </article>
-    `).join('');
+          ${c.notes ? `<p style="color:var(--ink)">“${escapeHTML(c.notes)}”</p>` : ''}
+          <div class="action-row">
+            ${c.status === 'Pending Approval' ? `<button type="button" class="btn btn--primary btn--xs" data-adm-confirm-con="${escapeHTML(c.id)}">Confirm Slot</button>` : ''}
+            ${c.status !== 'Completed' ? `<button type="button" class="btn btn--secondary btn--xs" data-adm-complete-con="${escapeHTML(c.id)}">Mark Completed</button>` : ''}
+          </div>
+        </article>
+      `).join('')
+      : '<p style="font-size:13px;color:var(--ink-2)">No consultations in queue.</p>';
   };
 
   const renderBilling = () => {
@@ -500,11 +536,19 @@
   const renderSettings = () => {
     $('#set-hq').value = state.policy.hq;
     $('#set-retainer').value = String(state.policy.retainerTons);
-    $('#set-split').value = state.policy.paymentSplit;
+    const setUpfront = $('#set-upfront');
+    if (setUpfront) setUpfront.value = String(state.policy.defaultUpfrontPct);
+    const setPreview = $('#set-split-preview');
+    if (setPreview) {
+      setPreview.textContent = `Global default: ${formatSplitTitle(state.policy.defaultUpfrontPct)} (applies unless overridden per client).`;
+    }
 
     const sel = $('#acs-client');
     if (sel) {
+      const prevVal = sel.value;
       sel.innerHTML = state.clients.map((c) => `<option value="${escapeHTML(c.company)}">${escapeHTML(c.company)}</option>`).join('');
+      if (prevVal && state.clients.some((c) => c.company === prevVal)) sel.value = prevVal;
+      updateCreateShipTermsPreview();
     }
   };
 
@@ -530,36 +574,62 @@
     $('#asm-stage').value = String(s.stage);
     $('#asm-checkpoint').value = s.checkpoint;
     $('#asm-driver').value = s.driver;
-    $('#asm-payment').value = s.paymentLabel;
+
+    const eff = getEffectiveUpfront(s.client);
+    const opts = eff === 100
+      ? ['100% upfront due', 'Paid in full']
+      : eff === 0
+      ? ['100% due on delivery', 'Paid in full']
+      : [`${eff}% upfront due`, `${eff}% upfront paid`, `${100 - eff}% balance due`, 'Paid in full'];
+    if (s.paymentLabel && !opts.includes(s.paymentLabel)) opts.unshift(s.paymentLabel);
+    const paySel = $('#asm-payment');
+    paySel.innerHTML = opts.map((o) => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+    paySel.value = s.paymentLabel;
+
     $('#asm-insured').checked = Boolean(s.insured);
     openModal('adm-ship-modal');
   };
 
-  $('#adm-ship-form').addEventListener('submit', (e) => {
+  $('#adm-ship-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = $('#asm-hidden-id').value;
     const s = state.shipments.find((x) => x.id === id);
     if (!s) return;
-    s.status = $('#asm-status').value;
-    s.stage = Number($('#asm-stage').value);
-    s.checkpoint = $('#asm-checkpoint').value.trim() || s.checkpoint;
-    s.driver = $('#asm-driver').value.trim() || s.driver;
-    s.paymentLabel = $('#asm-payment').value;
-    s.insured = $('#asm-insured').checked;
 
-    saveAdminState();
-    renderAll();
-    closeAllModals();
-    showToast(`Waybill #${s.id} updated.`);
+    const paymentLabel = $('#asm-payment').value;
+    const payload = {
+      status: $('#asm-status').value,
+      stage: Number($('#asm-stage').value),
+      checkpoint: $('#asm-checkpoint').value.trim() || s.checkpoint,
+      driver: $('#asm-driver').value.trim() || s.driver,
+      payment_label: paymentLabel,
+      insured: $('#asm-insured').checked,
+      balance_due: paymentLabel === 'Paid in full' ? 0 : s.balanceDue
+    };
+
+    try {
+      const { error } = await sb.from('shipments').update(payload).eq('id', id);
+      if (error) throw error;
+      await refreshAdminData();
+      closeAllModals();
+      showToast(`Waybill #${id} updated live.`);
+    } catch (err) {
+      console.error('[ZAO Admin] shipment update error:', err);
+      showToast(err?.message || 'Could not update waybill.');
+    }
   });
 
   // Create waybill
-  const openCreateShip = () => openModal('adm-create-ship-modal');
+  const openCreateShip = () => {
+    updateCreateShipTermsPreview();
+    openModal('adm-create-ship-modal');
+  };
+  $('#acs-client')?.addEventListener('change', updateCreateShipTermsPreview);
   $('#topbar-dispatch-btn').addEventListener('click', openCreateShip);
   $('#qa-adm-dispatch').addEventListener('click', openCreateShip);
   $('#adm-new-ship-btn').addEventListener('click', openCreateShip);
 
-  $('#adm-create-ship-form').addEventListener('submit', (e) => {
+  $('#adm-create-ship-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const client = $('#acs-client').value;
     const [origin, destination] = $('#acs-corridor').value.split(' → ');
@@ -570,72 +640,119 @@
       showToast('Enter cargo description and tonnage.');
       return;
     }
-    const code = Math.floor(4845 + Math.random() * 900);
+
+    const code = Math.floor(4850 + Math.random() * 4900);
     const id = `ZAO-${code}`;
-    state.shipments.unshift({
-      id,
-      client,
-      origin,
-      destination,
-      cargo,
-      weight,
-      status: 'In Transit',
-      stage: 1,
-      checkpoint: 'Dispatched from Abraham Adesanya HQ · GPS Active',
-      driver,
-      insured: true,
-      paymentLabel: '60% advance due'
-    });
-    state.invoices.unshift({
-      id: `INV-${code}`,
-      client,
-      title: `Waybill ${id} · 60% Dispatch Advance`,
-      date: 'Issued today',
-      amount: 420000,
-      paid: false,
-      shipmentId: id
-    });
-    saveAdminState();
-    renderAll();
-    $('#adm-create-ship-form').reset();
-    closeAllModals();
-    switchView('shipments');
-    showToast(`Dispatched Waybill #${id} for ${client}.`);
+    const targetUserId = findClientUserId(client);
+    const effPct = getEffectiveUpfront(client);
+    const totalHaul = 525000;
+    const invAmount = effPct > 0 ? Math.round(totalHaul * (effPct / 100)) : totalHaul;
+    const paymentLabel = effPct === 0 ? '100% due on delivery' : `${effPct}% upfront due`;
+    const invTitle = effPct === 0
+      ? `Waybill ${id} · 100% Delivery Settlement`
+      : effPct === 100
+      ? `Waybill ${id} · 100% Upfront Settlement`
+      : `Waybill ${id} · ${effPct}% Upfront Payment`;
+    const dueLabel = effPct === 0 ? 'Due on delivery' : 'Issued today';
+
+    try {
+      const sh = await sb.from('shipments').insert({
+        id,
+        user_id: targetUserId,
+        client_name: client,
+        origin,
+        destination,
+        cargo,
+        weight,
+        status: 'In Transit',
+        stage: 1,
+        checkpoint: 'Dispatched from Abraham Adesanya HQ · GPS Active',
+        driver,
+        insured: true,
+        payment_label: paymentLabel,
+        balance_due: invAmount
+      });
+      if (sh.error) throw sh.error;
+
+      const inv = await sb.from('invoices').insert({
+        id: `INV-${code}`,
+        user_id: targetUserId,
+        client_name: client,
+        title: invTitle,
+        due_label: dueLabel,
+        amount: invAmount,
+        paid: false,
+        shipment_id: id
+      });
+      if (inv.error) throw inv.error;
+
+      await refreshAdminData();
+      $('#adm-create-ship-form').reset();
+      closeAllModals();
+      switchView('shipments');
+      showToast(`Dispatched Waybill #${id} (${formatSplitShort(effPct)}) for ${client}.`);
+    } catch (err) {
+      console.error('[ZAO Admin] create waybill error:', err);
+      showToast(err?.message || 'Could not dispatch waybill.');
+    }
   });
 
   // Onboard client
-  $('#adm-new-client-btn').addEventListener('click', () => openModal('adm-client-modal'));
-  $('#adm-client-form').addEventListener('submit', (e) => {
+  $('#adm-new-client-btn').addEventListener('click', () => {
+    const def = clampPct(state.policy.defaultUpfrontPct ?? 80);
+    const acUp = $('#ac-upfront');
+    if (acUp) acUp.value = String(def);
+    const acPrev = $('#ac-split-preview');
+    if (acPrev) acPrev.textContent = `Terms: ${formatSplitTitle(def)}`;
+    openModal('adm-client-modal');
+  });
+  $('#ac-upfront')?.addEventListener('input', (e) => {
+    const p = clampPct(e.target.value);
+    const prev = $('#ac-split-preview');
+    if (prev) prev.textContent = `Terms: ${formatSplitTitle(p)}`;
+  });
+  $('#adm-client-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const company = $('#ac-company').value.trim();
     const contact = $('#ac-contact').value.trim();
     const phone = $('#ac-phone').value.trim();
     const industry = $('#ac-industry').value;
     const tons = Number($('#ac-tons').value) || 80;
+    const rawUpfront = $('#ac-upfront')?.value;
+    const upfrontVal = clampPct(rawUpfront === '' || rawUpfront === undefined ? state.policy.defaultUpfrontPct : rawUpfront);
     if (!company || !contact || !phone) {
       showToast('Complete company, contact, and phone.');
       return;
     }
-    state.clients.unshift({
-      id: 'CL-' + Math.floor(10 + Math.random() * 89),
-      company,
-      contact,
-      phone,
-      industry,
-      corridor: 'Interstate Nigeria',
-      tons,
-      status: 'Active'
-    });
-    saveAdminState();
-    renderAll();
-    $('#adm-client-form').reset();
-    closeAllModals();
-    showToast(`${company} onboarded.`);
+
+    try {
+      const id = 'CL-' + Math.floor(100 + Math.random() * 899);
+      const { error } = await sb.from('clients').insert({
+        id,
+        company,
+        contact,
+        phone,
+        industry,
+        corridor: 'Interstate Nigeria',
+        tons,
+        upfront_pct: upfrontVal === state.policy.defaultUpfrontPct ? null : upfrontVal,
+        status: 'Active',
+        sort_order: 100
+      });
+      if (error) throw error;
+      await refreshAdminData();
+      $('#adm-client-form').reset();
+      closeAllModals();
+      showToast(`${company} onboarded (${formatSplitShort(upfrontVal)} terms).`);
+    } catch (err) {
+      console.error('[ZAO Admin] onboard client error:', err);
+      showToast(err?.message || 'Could not onboard client.');
+    }
   });
 
   // Issue invoice
   $('#adm-new-inv-btn').addEventListener('click', () => openModal('adm-inv-modal'));
-  $('#adm-inv-form').addEventListener('submit', (e) => {
+  $('#adm-inv-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = $('#ai-title').value.trim();
     const client = $('#ai-client').value.trim();
@@ -644,91 +761,176 @@
       showToast('Enter description, client, and NGN amount.');
       return;
     }
-    const id = 'INV-' + Math.floor(5000 + Math.random() * 4000);
-    state.invoices.unshift({ id, client, title, date: 'Issued today', amount, paid: false });
-    saveAdminState();
-    renderAll();
-    $('#adm-inv-form').reset();
-    closeAllModals();
-    showToast(`Issued ${id} (${fmtNGN(amount)}).`);
+
+    try {
+      const id = 'INV-' + Math.floor(5000 + Math.random() * 4900);
+      const { error } = await sb.from('invoices').insert({
+        id,
+        user_id: findClientUserId(client),
+        client_name: client,
+        title,
+        due_label: 'Issued today',
+        amount,
+        paid: false
+      });
+      if (error) throw error;
+      await refreshAdminData();
+      $('#adm-inv-form').reset();
+      closeAllModals();
+      showToast(`Issued ${id} (${fmtNGN(amount)}).`);
+    } catch (err) {
+      console.error('[ZAO Admin] issue invoice error:', err);
+      showToast(err?.message || 'Could not issue invoice.');
+    }
   });
 
   // Delegated click & change events
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const manageTrigger = e.target.closest('[data-adm-manage-ship]');
-    if (manageTrigger) openManageShip(manageTrigger.dataset.admManageShip);
+    if (manageTrigger) {
+      openManageShip(manageTrigger.dataset.admManageShip);
+      return;
+    }
 
     const dispatchNow = e.target.closest('[data-adm-dispatch-now]');
     if (dispatchNow) {
-      const s = state.shipments.find((x) => x.id === dispatchNow.dataset.admDispatchNow);
-      if (s) {
-        s.status = 'In Transit';
-        s.stage = 2;
-        s.checkpoint = 'Departed Lagos HQ · Corridor Transit Active';
-        saveAdminState();
-        renderAll();
-        showToast(`Waybill #${s.id} dispatched.`);
+      const id = dispatchNow.dataset.admDispatchNow;
+      try {
+        const { error } = await sb.from('shipments')
+          .update({
+            status: 'In Transit',
+            stage: 2,
+            checkpoint: 'Departed Lagos HQ · Corridor Transit Active'
+          })
+          .eq('id', id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`Waybill #${id} dispatched.`);
+      } catch (err) {
+        showToast(err?.message || 'Dispatch update failed.');
       }
+      return;
     }
 
     const verifyInv = e.target.closest('[data-adm-verify-inv]');
     if (verifyInv) {
       const inv = state.invoices.find((x) => x.id === verifyInv.dataset.admVerifyInv);
-      if (inv) {
-        inv.paid = true;
-        inv.date = 'Verified by Admin';
+      if (!inv) return;
+      try {
+        const { error } = await sb.from('invoices')
+          .update({ paid: true, due_label: 'Verified by Admin' })
+          .eq('id', inv.id);
+        if (error) throw error;
         if (inv.shipmentId) {
-          const s = state.shipments.find((x) => x.id === inv.shipmentId);
-          if (s) s.paymentLabel = 'Paid in full';
+          await sb.from('shipments')
+            .update({ payment_label: 'Paid in full', balance_due: 0 })
+            .eq('id', inv.shipmentId);
         }
-        saveAdminState();
-        renderAll();
+        await refreshAdminData();
         showToast(`${inv.id} verified and marked Paid.`);
+      } catch (err) {
+        showToast(err?.message || 'Invoice verification failed.');
       }
+      return;
     }
 
     const confirmCon = e.target.closest('[data-adm-confirm-con]');
     if (confirmCon) {
-      const c = state.consultations.find((x) => x.id === confirmCon.dataset.admConfirmCon);
-      if (c) {
-        c.status = 'Confirmed';
-        saveAdminState();
-        renderAll();
-        showToast(`Consultation with ${c.client} confirmed.`);
+      const id = confirmCon.dataset.admConfirmCon;
+      const c = state.consultations.find((x) => x.id === id);
+      try {
+        const { error } = await sb.from('consultations').update({ status: 'Confirmed' }).eq('id', id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`Consultation with ${c?.client || 'client'} confirmed.`);
+      } catch (err) {
+        showToast(err?.message || 'Could not confirm consultation.');
       }
+      return;
     }
 
     const completeCon = e.target.closest('[data-adm-complete-con]');
     if (completeCon) {
-      const c = state.consultations.find((x) => x.id === completeCon.dataset.admCompleteCon);
-      if (c) {
-        c.status = 'Completed';
-        saveAdminState();
-        renderAll();
-        showToast(`Consultation marked Completed.`);
+      const id = completeCon.dataset.admCompleteCon;
+      try {
+        const { error } = await sb.from('consultations').update({ status: 'Completed' }).eq('id', id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast('Consultation marked Completed.');
+      } catch (err) {
+        showToast(err?.message || 'Could not update consultation.');
       }
+      return;
     }
 
     const bayBtn = e.target.closest('[data-toggle-bay]');
     if (bayBtn) {
       const b = state.bays.find((x) => x.id === bayBtn.dataset.toggleBay);
-      if (b) {
-        b.status = b.status === 'Operational' ? 'Maintenance' : 'Operational';
-        saveAdminState();
-        renderAll();
-        showToast(`${b.id} set to ${b.status}.`);
+      if (!b) return;
+      const next = b.status === 'Operational' ? 'Maintenance' : 'Operational';
+      try {
+        const { error } = await sb.from('warehouse_bays').update({ status: next }).eq('id', b.id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`${b.id} set to ${next}.`);
+      } catch (err) {
+        showToast(err?.message || 'Could not update bay status.');
       }
+      return;
+    }
+
+    const clientSplitSave = e.target.closest('[data-save-client-split]');
+    if (clientSplitSave) {
+      const id = clientSplitSave.dataset.saveClientSplit;
+      const c = state.clients.find((x) => x.id === id);
+      const input = $(`[data-client-upfront="${id}"]`);
+      if (!c || !input) return;
+      const parsed = Math.round(Number(input.value));
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) {
+        showToast('Enter an upfront percentage between 0 and 100.');
+        return;
+      }
+      try {
+        const { error } = await sb.from('clients').update({ upfront_pct: parsed }).eq('id', id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`${c.company} terms updated to ${formatSplitTitle(parsed)}.`);
+      } catch (err) {
+        showToast(err?.message || 'Could not update client payment terms.');
+      }
+      return;
+    }
+
+    const clientSplitReset = e.target.closest('[data-reset-client-split]');
+    if (clientSplitReset) {
+      const id = clientSplitReset.dataset.resetClientSplit;
+      const c = state.clients.find((x) => x.id === id);
+      if (!c) return;
+      try {
+        const { error } = await sb.from('clients').update({ upfront_pct: null }).eq('id', id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`${c.company} restored to default ${formatSplitShort(state.policy.defaultUpfrontPct)} terms.`);
+      } catch (err) {
+        showToast(err?.message || 'Could not reset client payment terms.');
+      }
+      return;
     }
 
     const clientBtn = e.target.closest('[data-toggle-client]');
     if (clientBtn) {
       const c = state.clients.find((x) => x.id === clientBtn.dataset.toggleClient);
-      if (c) {
-        c.status = c.status === 'Active' ? 'Suspended' : 'Active';
-        saveAdminState();
-        renderAll();
-        showToast(`${c.company} is now ${c.status}.`);
+      if (!c) return;
+      const next = c.status === 'Active' ? 'Suspended' : 'Active';
+      try {
+        const { error } = await sb.from('clients').update({ status: next }).eq('id', c.id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`${c.company} is now ${next}.`);
+      } catch (err) {
+        showToast(err?.message || 'Could not update client.');
       }
+      return;
     }
 
     const savePriceBtn = e.target.closest('[data-save-price]');
@@ -736,38 +938,59 @@
       const id = savePriceBtn.dataset.savePrice;
       const input = $(`[data-price-input="${id}"]`);
       const f = state.features.find((x) => x.id === id);
-      if (f && input) {
-        const val = Number(input.value);
-        if (val > 0) {
-          f.price = val;
-          saveAdminState();
-          renderAll();
-          showToast(`Updated ${f.title} to ${fmtNGN(val)} (synced to Client Portal).`);
-        }
+      const val = Number(input?.value);
+      if (!f || !val || val <= 0) {
+        showToast('Enter a valid positive NGN rate.');
+        return;
+      }
+      try {
+        const { error } = await sb.from('addons').update({ price: val }).eq('id', id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`Updated ${f.title} to ${fmtNGN(val)} (synced live).`);
+      } catch (err) {
+        showToast(err?.message || 'Could not update rate.');
       }
     }
   });
 
-  document.addEventListener('change', (e) => {
+  document.addEventListener('change', async (e) => {
     const fleetSel = e.target.closest('[data-fleet-unit]');
     if (fleetSel) {
-      const f = state.fleet.find((x) => x.unit === fleetSel.dataset.fleetUnit);
-      if (f) {
-        f.status = fleetSel.value;
-        saveAdminState();
-        showToast(`Truck ${f.unit} set to ${f.status}.`);
+      const unit = fleetSel.dataset.fleetUnit;
+      const next = fleetSel.value;
+      try {
+        const { error } = await sb.from('fleet_units').update({ status: next }).eq('unit', unit);
+        if (error) throw error;
+        showToast(`Truck ${unit} set to ${next}.`);
+      } catch (err) {
+        showToast(err?.message || 'Could not update truck status.');
       }
+      return;
     }
 
     const featSwitch = e.target.closest('[data-toggle-feat]');
     if (featSwitch) {
-      const f = state.features.find((x) => x.id === featSwitch.dataset.toggleFeat);
-      if (f) {
-        f.enabled = featSwitch.checked;
-        saveAdminState();
-        renderBilling();
-        showToast(`${f.title} ${f.enabled ? 'enabled' : 'paused'}.`);
+      const id = featSwitch.dataset.toggleFeat;
+      const f = state.features.find((x) => x.id === id);
+      const enabled = featSwitch.checked;
+      try {
+        const { error } = await sb.from('addons').update({ enabled }).eq('id', id);
+        if (error) throw error;
+        await refreshAdminData();
+        showToast(`${f?.title || 'Feature'} ${enabled ? 'enabled' : 'paused'}.`);
+      } catch (err) {
+        showToast(err?.message || 'Could not toggle feature.');
       }
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const upInput = e.target.closest('[data-client-upfront]');
+    if (upInput) {
+      const id = upInput.dataset.clientUpfront;
+      const deliv = $(`[data-client-deliv="${id}"]`);
+      if (deliv) deliv.textContent = `${100 - clampPct(upInput.value)}%`;
     }
   });
 
@@ -787,30 +1010,105 @@
     renderShipments();
   });
 
-  // Settings form + Switch to Client Portal + Reset
-  $('#adm-settings-form').addEventListener('submit', (e) => {
+  // Settings form + Reset
+  $('#set-upfront')?.addEventListener('input', (e) => {
+    const pct = clampPct(e.target.value);
+    const preview = $('#set-split-preview');
+    if (preview) {
+      preview.textContent = `Global default: ${formatSplitTitle(pct)} (applies unless overridden per client).`;
+    }
+  });
+
+  $('#adm-settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    state.policy.hq = $('#set-hq').value.trim() || state.policy.hq;
-    state.policy.retainerTons = Number($('#set-retainer').value) || 200;
-    state.policy.paymentSplit = $('#set-split').value.trim() || state.policy.paymentSplit;
-    saveAdminState();
-    renderClients();
-    showToast('Policy defaults updated.');
+    const hq_address = $('#set-hq').value.trim() || state.policy.hq;
+    const retainer_tons = Number($('#set-retainer').value) || 200;
+    const rawPct = Math.round(Number($('#set-upfront')?.value));
+    if (!Number.isFinite(rawPct) || rawPct < 0 || rawPct > 100) {
+      showToast('Enter a default upfront percentage between 0 and 100.');
+      return;
+    }
+    const default_upfront_pct = rawPct;
+    const payment_split = formatSplitTitle(default_upfront_pct);
+
+    try {
+      const { error } = await sb.from('portal_settings').upsert(
+        { id: 1, hq_address, retainer_tons, default_upfront_pct, payment_split },
+        { onConflict: 'id' }
+      );
+      if (error) throw error;
+      await refreshAdminData();
+      showToast(`Policy defaults updated (${formatSplitShort(default_upfront_pct)}).`);
+    } catch (err) {
+      showToast(err?.message || 'Could not save policy settings.');
+    }
   });
 
-  $('#switch-client-portal').addEventListener('click', () => {
-    try { localStorage.setItem('zao_portal_session_v1', JSON.stringify({ email: 'amaka@zenithfoods.ng', ts: Date.now() })); } catch {}
-  });
-  $('#adm-to-client-btn').addEventListener('click', () => {
-    try { localStorage.setItem('zao_portal_session_v1', JSON.stringify({ email: 'amaka@zenithfoods.ng', ts: Date.now() })); } catch {}
-  });
-
-  $('#adm-reset-btn').addEventListener('click', () => {
-    state = defaultAdminState();
-    saveAdminState();
-    renderAll();
-    showToast('Admin demo data restored.');
+  $('#adm-reset-btn').addEventListener('click', async () => {
+    try {
+      const { error } = await sb.rpc('reset_admin_demo_data');
+      if (error) throw error;
+      await refreshAdminData();
+      showToast('Admin demo data restored in Supabase.');
+    } catch (err) {
+      console.error('[ZAO Admin] reset error:', err);
+      showToast(err?.message || 'Could not reset demo data.');
+    }
   });
 
-  renderAll();
+  /* ---------- Bootstrap with Admin Role Gate ---------- */
+  const initAdmin = async () => {
+    try {
+      const { data: sessionData, error } = await sb.auth.getSession();
+      if (error || !sessionData?.session?.user) {
+        window.location.replace('auth.html?role=admin');
+        return;
+      }
+
+      const { data: profile, error: profErr } = await sb
+        .from('profiles')
+        .select('*')
+        .eq('id', sessionData.session.user.id)
+        .maybeSingle();
+
+      if (profErr || !profile || profile.role !== 'admin') {
+        window.location.replace('auth.html?role=admin');
+        return;
+      }
+
+      const displayName = profile.full_name || 'ZAO Ops';
+      const parts = displayName.trim().split(/\s+/);
+      const initials = ((parts[0]?.[0] || 'Z') + (parts[1]?.[0] || 'O')).toUpperCase();
+      const avatarEl = $('.user-chip__avatar');
+      const nameEl = $('.user-chip__name');
+      if (avatarEl) avatarEl.textContent = initials;
+      if (nameEl) nameEl.textContent = displayName;
+
+      await refreshAdminData();
+
+      realtimeChannel = sb
+        .channel('zao-admin-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'invoices' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'consultations' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'clients' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'addons' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'warehouse_bays' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'fleet_units' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' }, scheduleRefresh)
+        .subscribe();
+
+      sb.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') window.location.replace('auth.html?role=admin');
+      });
+    } catch (err) {
+      console.error('[ZAO Admin] init error:', err);
+      showToast('Unable to initialize Admin Console.');
+    } finally {
+      clearTimeout(loaderFallback);
+      hideLoader();
+    }
+  };
+
+  initAdmin();
 })();

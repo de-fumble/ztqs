@@ -140,8 +140,6 @@
   /* ---------- Process steps + scroll progress ---------- */
   const steps = $('#steps');
   const stepItems = steps ? $$('.step', steps) : [];
-  const fab = $('.fab');
-  const hero = $('.hero');
   let ticking = false;
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
@@ -152,7 +150,6 @@
 
     nav.classList.toggle('is-scrolled', y > 8);
     if (scrollBar) scrollBar.style.width = `${clamp((y / maxScroll) * 100, 0, 100).toFixed(2)}%`;
-    if (fab && hero) fab.classList.toggle('is-visible', y > hero.offsetHeight * 0.6);
 
     if (!reduceMotion && words.length) {
       const r = statement.getBoundingClientRect();
@@ -174,6 +171,27 @@
 
     ticking = false;
   };
+
+  /* ---------- Floating WhatsApp Concierge ---------- */
+  const fabWrap = $('#fab-wrap');
+  const fabToggle = $('#fab-toggle');
+  const fabMenu = $('#fab-menu');
+  const fabClose = $('#fab-close');
+
+  if (fabWrap && fabToggle && fabMenu) {
+    const setFabOpen = (open) => {
+      fabMenu.hidden = !open;
+      fabToggle.setAttribute('aria-expanded', String(open));
+    };
+    fabToggle.addEventListener('click', () => setFabOpen(fabMenu.hidden));
+    if (fabClose) fabClose.addEventListener('click', () => setFabOpen(false));
+    document.addEventListener('click', (e) => {
+      if (!fabMenu.hidden && !fabWrap.contains(e.target)) setFabOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !fabMenu.hidden) setFabOpen(false);
+    });
+  }
 
   const requestTick = () => {
     if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }

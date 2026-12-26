@@ -342,6 +342,7 @@
   color: var(--ink);
   font-weight: 600;
 }
+.sidebar__link[hidden] { display: none; }
 .sidebar__link.is-active svg { stroke: var(--accent); }
 
 .sidebar__badge {
@@ -1080,6 +1081,25 @@
   color: var(--ink);
 }
 .inline-price:focus { outline: none; border-color: var(--ink); }
+
+.inline-price--pct {
+  width: 64px;
+  text-align: center;
+  padding: 0 6px;
+}
+
+.split-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.split-control__inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
 
 .modal__backdrop-note {
   font-size: 12px;
